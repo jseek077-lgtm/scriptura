@@ -1,3 +1,5 @@
+import os
+import hmac
 import sqlite3
 import secrets
 import datetime
@@ -7,9 +9,10 @@ from flask import Flask, request, jsonify, g
 from flask_cors import CORS
 from data import TOPICS, QUESTIONS
 
-DB_PATH = "scriptura.db"
-ADMIN_USER = "admin"
-ADMIN_PASS = "admin123"   # change in production
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.environ.get("DB_PATH", os.path.join(BASE_DIR, "scriptura.db"))
+ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
+ADMIN_PASS = os.environ.get("ADMIN_PASS", "admin123")   # set ADMIN_PASS in Render
 BIBLE_VERSION = "New International Version (NIV)"
 
 app = Flask(__name__)
@@ -33,7 +36,7 @@ def close_db(exc):
 
 def init_db():
     db = sqlite3.connect(DB_PATH)
-    db.row_factory = sqlite3.Row          # FIX: allows column access by name
+    db.row_factory = sqlite3.Row
     cur = db.cursor()
     cur.execute("""CREATE TABLE IF NOT EXISTS topics(
         topic_id TEXT PRIMARY KEY, topic_name TEXT, category TEXT,
@@ -79,7 +82,9 @@ def require_admin(f):
 @app.post("/api/admin/login")
 def admin_login():
     body = request.get_json(force=True)
-    if body.get("username") == ADMIN_USER and body.get("password") == ADMIN_PASS:
+    user_ok = hmac.compare_digest(str(body.get("username", "")), ADMIN_USER)
+    pass_ok = hmac.compare_digest(str(body.get("password", "")), ADMIN_PASS)
+    if user_ok and pass_ok:
         token = secrets.token_hex(24)
         get_db().execute("INSERT INTO admin_tokens VALUES(?,?)",
                          (token, datetime.datetime.now().isoformat()))
@@ -284,11 +289,15 @@ def progress():
         row = db.execute("""SELECT COUNT(*) attempts, SUM(correct_answers) total_correct,
             AVG(score_percentage) avg_score, MAX(score_percentage) best_score
             FROM attempts WHERE player_name=?""", (player,)).fetchone()
+        recent = db.execute(
+            "SELECT * FROM attempts WHERE player_name=? ORDER BY date_time DESC LIMIT 5",
+            (player,)).fetchall()
     else:
         row = db.execute("""SELECT COUNT(*) attempts, SUM(correct_answers) total_correct,
             AVG(score_percentage) avg_score, MAX(score_percentage) best_score
             FROM attempts""").fetchone()
-    recent = db.execute("SELECT * FROM attempts ORDER BY date_time DESC LIMIT 5").fetchall()
+        recent = db.execute(
+            "SELECT * FROM attempts ORDER BY date_time DESC LIMIT 5").fetchall()
     return jsonify({
         "topics_completed": len(completed),
         "quizzes_completed": row["attempts"] or 0,
@@ -305,6 +314,15 @@ def health():
     return jsonify({"status": "ok", "bible_version": BIBLE_VERSION})
 
 
+@app.get("/")
+def root():
+    return jsonify({"app": "SCRIPTURA API", "status": "ok"})
+
+
+# Create tables and seed data on every start (needed for gunicorn on Render)
+init_db()
+
 if __name__ == "__main__":
-    init_db()
-    app.run(debug=True, port=5000)
+    # Local use: FLASK_DEBUG=1 python app.py  (auto-reload)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1",
+            port=int(os.environ.get("PORT", 5000)))
