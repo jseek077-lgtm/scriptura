@@ -1,4 +1,8 @@
-const API = "http://localhost:5000/api";
+/* ---------- API connection ---------- */
+const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
+const API = LOCAL_HOSTS.includes(location.hostname)
+  ? "http://127.0.0.1:5000/api"
+  : "https://scriptura-backend-djcq.onrender.com/api";
 
 async function api(path, options = {}) {
   const res = await fetch(API + path, {

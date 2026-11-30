@@ -1,14 +1,26 @@
-const API = "http://localhost:5000/api";
+/* ---------- API connection ---------- */
+const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const API = LOCAL
+  ? "http://127.0.0.1:5000/api"
+  : "https://scriptura-backend-djcq.onrender.com/api";
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g,
   c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 async function api(path, options = {}) {
-  const res = await fetch(API + path, {
-    ...options,
-    headers: { "Content-Type": "application/json",
-               "Authorization": "Bearer " + localStorage.getItem("admin_token") },
-  });
+  let res;
+  try {
+    res = await fetch(API + path, {
+      ...options,
+      headers: { "Content-Type": "application/json",
+                 "Authorization": "Bearer " + (localStorage.getItem("admin_token") || "") },
+    });
+  } catch {
+    const err = new Error("Server unreachable. It may be waking up, so try again in a moment.");
+    err.offline = true;
+    throw err;
+  }
   if (res.status === 401) { localStorage.removeItem("admin_token"); location.href = "login.html"; return; }
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.status);
   return res.json().catch(() => ({}));
@@ -18,18 +30,33 @@ function toast(m, err) {
   t.className = "toast show" + (err ? " err" : "");
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2500);
 }
+// Select an <option> by value, ignoring letter case (a / A)
+function setSelect(el, value) {
+  const v = String(value ?? "").toLowerCase();
+  const opt = [...el.options].find(o => o.value.toLowerCase() === v);
+  if (opt) el.value = opt.value;
+}
 
 /* ---------- LOGIN (login.html) ---------- */
 if ($("login-form")) {
   $("login-form").onsubmit = async e => {
     e.preventDefault();
-    const res = await fetch(API + "/admin/login", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: $("login_user").value, password: $("login_pass").value }),
-    });
-    const data = await res.json();
-    if (res.ok) { localStorage.setItem("admin_token", data.token); location.href = "dashboard.html"; }
-    else $("login-err").textContent = data.error;
+    const btn = e.target.querySelector("button");
+    $("login-err").textContent = "Signing in… the server can take up to a minute to wake up.";
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch(API + "/admin/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: $("login_user").value, password: $("login_pass").value }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) { localStorage.setItem("admin_token", data.token); location.href = "dashboard.html"; }
+      else $("login-err").textContent = data.error || ("Login failed (" + res.status + ")");
+    } catch {
+      $("login-err").textContent = "Server unreachable. Wait a few seconds and try again.";
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   };
 }
 
@@ -53,14 +80,21 @@ if ($("tabs")) {
     localStorage.removeItem("admin_token"); location.href = "login.html";
   };
 
-  /* load everything */
-  async function loadAll() {
+  /* load everything (retries while a sleeping server wakes up) */
+  async function loadAll(attempt = 1) {
     try {
       [topics, questions, attempts] = await Promise.all(
         [api("/topics"), api("/questions/all"), api("/attempts")]);
       fillTopicSelects(); renderTopics(); renderQuestions(); renderAttempts();
       renderStats(); renderCharts();
-    } catch (e) { toast("Failed to load: " + e.message, true); }
+    } catch (e) {
+      if (e.offline && attempt < 6) {
+        toast("Server is waking up… retrying (" + attempt + "/5)", true);
+        setTimeout(() => loadAll(attempt + 1), 8000);
+      } else {
+        toast("Failed to load: " + e.message, true);
+      }
+    }
   }
   function fillTopicSelects() {
     const opts = topics.map(t => `<option value="${esc(t.topic_id)}">${esc(t.topic_name)}</option>`).join("");
@@ -88,7 +122,7 @@ if ($("tabs")) {
 
   window.delTopic = async id => {
     if (!confirm("Delete topic '" + id + "' and its questions?")) return;
-    try { await api("/topics/" + id, { method: "DELETE" }); toast("Topic deleted"); loadAll(); }
+    try { await api("/topics/" + encodeURIComponent(id), { method: "DELETE" }); toast("Topic deleted"); loadAll(); }
     catch (e) { toast(e.message, true); }
   };
   window.editTopic = id => {
@@ -106,7 +140,7 @@ if ($("tabs")) {
     const body = { topic_id: $("t_id").value.trim(), topic_name: $("t_name").value, category: $("t_cat").value,
       description: $("t_desc").value, content: $("t_content").value, bible_reference: $("t_ref").value };
     try {
-      if ($("t_id").disabled) await api("/topics/" + body.topic_id, { method: "PUT", body: JSON.stringify(body) });
+      if ($("t_id").disabled) await api("/topics/" + encodeURIComponent(body.topic_id), { method: "PUT", body: JSON.stringify(body) });
       else await api("/topics", { method: "POST", body: JSON.stringify(body) });
       toast("Topic saved ✔"); e.target.reset(); $("t_id").disabled = false;
       $("t_count").textContent = "0 chars"; loadAll();
@@ -132,7 +166,7 @@ if ($("tabs")) {
 
   window.delQ = async id => {
     if (!confirm("Delete question " + id + "?")) return;
-    try { await api("/questions/" + id, { method: "DELETE" }); toast("Question deleted"); loadAll(); }
+    try { await api("/questions/" + encodeURIComponent(id), { method: "DELETE" }); toast("Question deleted"); loadAll(); }
     catch (e) { toast(e.message, true); }
   };
   window.editQ = id => {
@@ -142,7 +176,7 @@ if ($("tabs")) {
     $("q_topic_id").value = q.topic_id; $("q_diff").value = q.difficulty;
     $("q_text").value = q.question_text;
     ["a", "b", "c", "d"].forEach(k => $("q_" + k).value = (q.options || {})[k] ?? "");
-    $("q_correct").value = q.correct_answer;
+    setSelect($("q_correct"), q.correct_answer);
     $("q_expl").value = q.explanation; $("q_ref").value = q.bible_reference;
     $("question-form").scrollIntoView({ behavior: "smooth" });
   };
@@ -153,7 +187,7 @@ if ($("tabs")) {
       options: { a: $("q_a").value, b: $("q_b").value, c: $("q_c").value, d: $("q_d").value },
       correct_answer: $("q_correct").value, explanation: $("q_expl").value, bible_reference: $("q_ref").value };
     try {
-      if ($("q_id").disabled) await api("/questions/" + body.question_id, { method: "PUT", body: JSON.stringify(body) });
+      if ($("q_id").disabled) await api("/questions/" + encodeURIComponent(body.question_id), { method: "PUT", body: JSON.stringify(body) });
       else await api("/questions", { method: "POST", body: JSON.stringify(body) });
       toast("Question saved ✔"); e.target.reset(); $("q_id").disabled = false; loadAll();
     } catch (err) { toast(err.message, true); }
