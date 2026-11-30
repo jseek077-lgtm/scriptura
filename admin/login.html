@@ -119,7 +119,7 @@ input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,2
 </div>
 
 <script>
-const API = "http://localhost:5000/api";
+const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://127.0.0.1:5000/api" : "https://scriptura-backend-djcq.onrender.com/api";
 const $ = id => document.getElementById(id);
 
 // visit login.html?logout=1 to clear the saved login and force a fresh sign-in
@@ -208,7 +208,7 @@ $("login-form").onsubmit = async e => {
       $("login_pass").select();
     }
   } catch (err) {
-    showError("Can't reach the server. Start the backend on port 5000 and try again.");
+    showError("Can't reach the server. It may be waking up, so wait a few seconds and try again.");
   } finally {
     if (!ok) setBtn("Sign in", false);
   }

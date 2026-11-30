@@ -238,7 +238,7 @@ tbody tr:hover{background:rgba(45,212,191,.05)}
 <div class="toast" id="toast"></div>
 
 <script>
-const API = "http://localhost:5000/api";
+const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://127.0.0.1:5000/api" : "https://scriptura-backend-djcq.onrender.com/api";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g,
   c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
