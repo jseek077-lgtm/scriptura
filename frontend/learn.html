@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn — SCRIPTURA</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+:root{--px-gold:#d4af37;--px-navy:#14284b;--px-sky:#eaf3fb;--px-teal:#1f7a74;--px-ink:#1d2433;--px-muted:#5b6577;--px-line:#e3e8ef;--px-shadow:0 8px 28px rgba(20,40,75,.10)}
+
+/* ---------- same extras as the home page ---------- */
+.px-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:999;background:linear-gradient(90deg,var(--px-gold),#f6e27a);transition:width .1s linear}
+.px-toast{position:fixed;left:50%;bottom:1.6rem;transform:translate(-50%,20px);opacity:0;background:var(--px-navy);color:#fff;padding:.7rem 1.2rem;border-radius:999px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;transition:all .3s ease;z-index:1000}
+.px-toast.show{opacity:1;transform:translate(-50%,0)}
+.px-top{position:fixed;right:1.2rem;bottom:1.2rem;width:2.8rem;height:2.8rem;border-radius:50%;border:0;background:var(--px-navy);color:#fff;font-size:1.2rem;cursor:pointer;z-index:998;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .2s ease;padding:0}
+.px-top.show{opacity:1;pointer-events:auto}
+.px-top:hover{transform:translateY(-3px)}
+.hero{position:relative;overflow:hidden;padding:3.2rem 1.2rem 4.4rem}
+.hero>*{position:relative;z-index:2}
+.hero h1{font-size:clamp(2.4rem,7vw,4rem)}
+.px-glow{position:absolute!important;inset:0;z-index:1!important;pointer-events:none;overflow:hidden}
+.px-glow::before{content:"";position:absolute;left:50%;top:-30%;width:46rem;height:46rem;transform:translateX(-50%);background:radial-gradient(circle,rgba(255,236,170,.38),rgba(255,236,170,0) 65%);animation:pxPulse 7s ease-in-out infinite}
+.px-glow span{position:absolute;bottom:-2rem;opacity:0;animation:pxFloat linear infinite}
+@keyframes pxPulse{0%,100%{opacity:.65;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.08)}}
+@keyframes pxFloat{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.75}100%{transform:translateY(-26rem) translateX(2rem);opacity:0}}
+.px-greet{display:inline-block;margin:0 0 .7rem;padding:.35rem 1rem;border-radius:999px;font-size:.92rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff7d6;letter-spacing:.02em}
+.px-reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.px-reveal.in{opacity:1;transform:none}
+.px-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.px-chip-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:999px;border:1px solid var(--px-line);background:#fff;color:var(--px-navy);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .15s ease}
+.px-chip-btn:hover{background:var(--px-navy);color:#fff;border-color:var(--px-navy);transform:translateY(-1px)}
+.px-chip-btn.on{background:#ffe8ec;border-color:#f4a6b5;color:#b3243f}
+
+/* ---------- category chips ---------- */
+.px-title{font-size:1.5rem;color:var(--px-navy);margin:2.2rem 0 .8rem;display:flex;align-items:center;gap:.6rem}
+.px-cats{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:0 0 1.4rem}
+.px-cats a{padding:.55rem 1.1rem;border-radius:999px;border:1px solid var(--px-line);background:#fff;color:var(--px-navy);font-weight:600;font-size:.92rem;text-decoration:none;transition:all .15s ease;box-shadow:0 2px 8px rgba(20,40,75,.05)}
+.px-cats a:hover{border-color:var(--px-gold);transform:translateY(-2px)}
+.px-cats a[aria-current=page]{background:var(--px-navy);border-color:var(--px-navy);color:#fff}
+
+/* ---------- verse + prayer row ---------- */
+.learn-top{margin-top:-2.6rem;position:relative}
+.learn-top .card:hover{transform:none;box-shadow:var(--shadow);border-color:var(--border)}
+.learn-row{display:grid;grid-template-columns:1.4fr 1fr;gap:1.2rem}
+@media(max-width:820px){.learn-row{grid-template-columns:1fr}}
+.px-prayer{background:radial-gradient(circle at 30% 20%,#27508f,var(--px-navy) 65%,#0e1c36);color:#fff;border-radius:var(--radius);padding:1.2rem 1.4rem;box-shadow:0 10px 30px rgba(20,40,75,.25)}
+.px-prayer h3{color:#fff;font-size:1.05rem;margin-bottom:.3rem}
+.px-prayer p{color:#c9d8ec;font-family:Marcellus,Georgia,serif;font-style:italic;line-height:1.7;max-height:0;overflow:hidden;opacity:0;transition:all .5s ease;margin:0}
+.px-prayer.open p{max-height:12rem;opacity:1;margin:.6rem 0 .3rem}
+.px-prayer .px-chip-btn{background:var(--px-gold);border-color:var(--px-gold);color:#2a2100;margin-top:.5rem}
+.px-prayer .px-chip-btn:hover{background:#fff;color:var(--px-navy)}
+
+/* ---------- search, topic cards and lesson content ---------- */
+.container>h1{text-align:center;font-size:1.9rem}
+#topic-count{text-align:center}
+.searchbar{max-width:640px;margin:1rem auto 1.5rem!important;position:relative}
+.searchbar input{padding-left:2.6rem;box-shadow:0 4px 14px rgba(20,40,75,.06);transition:.2s}
+.searchbar::before{content:"🔎";position:absolute;left:.9rem;top:50%;transform:translateY(-50%);z-index:1;font-size:1rem;opacity:.7}
+#topic-grid .card{animation:pxIn .45s ease both;position:relative;overflow:hidden;border-top:3px solid var(--px-gold)}
+#topic-grid .card:nth-child(2){animation-delay:.05s}#topic-grid .card:nth-child(3){animation-delay:.1s}
+#topic-grid .card:nth-child(4){animation-delay:.15s}#topic-grid .card:nth-child(5){animation-delay:.2s}
+#topic-grid .card:nth-child(6){animation-delay:.25s}
+#topic-grid .card:hover{transform:translateY(-6px);box-shadow:0 16px 34px rgba(20,40,75,.18)}
+#topic-grid .card::after{content:"✦";position:absolute;top:.6rem;right:.8rem;color:var(--px-gold);opacity:0;transition:.3s}
+#topic-grid .card:hover::after{opacity:.7}
+#topic-grid a{text-decoration:none;color:inherit}
+@keyframes pxIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+#learn-content{max-width:820px;margin:0 auto}
+#learn-content .card{border-top:3px solid var(--px-gold)}
+#learn-content .card:hover{transform:none}
+#learn-content h2,#learn-content h3{color:var(--px-navy);margin:1rem 0 .5rem}
+#learn-content p,#learn-content li{font-size:1.04rem;line-height:1.85;color:var(--px-ink)}
+#learn-content ul,#learn-content ol{padding-left:1.4rem;margin:.6rem 0}
+#learn-content .progressbar{margin:.6rem 0}
+
+.px-main :focus-visible,.hero :focus-visible{outline:3px solid rgba(212,175,55,.7);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .px-glow span{display:none}.px-reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="px-progress" id="pxProgress"></div>
+<nav class="nav"><div class="nav-inner">
+  <a href="index.html" class="logo">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 6v6M9 9h6" stroke-width="1.4"/></svg>
+    <span class="logo-text">SCRIPTURA</span></a>
+  <button class="burger" aria-label="Menu">☰</button>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="learn.html" class="active">Learn</a></li>
+    <li><a href="quiz.html">Quiz</a></li>
+    <li><a href="leaderboard.html">Leaderboard</a></li>
+    <li><a href="progress.html">Progress</a></li>
+    <li><a href="instructions.html">Instructions</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+</div></nav>
+
+<header class="hero">
+  <div class="px-glow" id="pxGlow" aria-hidden="true"></div>
+  <p class="px-greet" id="pxGreet"> Peace be with you</p>
+  <h1>Learn</h1>
+  <p class="tagline"><span>✦</span> Grow in the Word. Test What You Know. <span>✦</span></p>
+  <p>Explore the books, people, events, teachings and places of the Bible, one gentle lesson at a time.</p>
+  <div class="hero-actions">
+    <a href="#browse-head"><button class="btn-accent"> Browse Topics</button></a>
+    <a href="quiz.html"><button class="btn-ghost"> Take a Quiz</button></a>
+  </div>
+</header>
+
+<main class="container px-main">
+
+  <div class="learn-top learn-row px-reveal">
+    <div class="card verse-card">
+      <span class="badge">Verse to Study Today</span>
+      <p id="lVerse" style="font-family:Marcellus,Georgia,serif;font-size:1.2rem;margin-top:.5rem"></p>
+      <p class="ref" id="lRef"></p>
+      <div class="px-actions">
+        <button class="px-chip-btn" id="lSave"> Save</button>
+        <button class="px-chip-btn" id="lCopy"> Copy</button>
+      </div>
+    </div>
+    <div class="px-prayer" id="pxPrayer">
+      <h3> Pray before you study</h3>
+      <p>Lord, open my eyes to see wonderful things in your Word. Give me a quiet mind, a willing heart and the joy of learning. Amen.</p>
+      <button class="px-chip-btn" id="pxPrayBtn">Open the prayer</button>
+    </div>
+  </div>
+
+  <h2 class="px-title"> Choose a Category</h2>
+  <nav class="px-cats" id="pxCats" aria-label="Topic categories">
+    <a href="learn.html">All</a>
+    <a href="learn.html?category=Books"> Books</a>
+    <a href="learn.html?category=People"> People</a>
+    <a href="learn.html?category=Events"> Events</a>
+    <a href="learn.html?category=Teachings"> Teachings</a>
+    <a href="learn.html?category=Places"> Places</a>
+  </nav>
+
+  <h1 id="browse-head">All Bible Topics</h1>
+  <p id="topic-count" class="muted"></p>
+  <div id="search-wrap" class="searchbar" style="margin:1rem 0">
+    <input id="search" type="text" placeholder="Search books, people, events, teachings, places…">
+  </div>
+  <div id="learn-content"></div>
+  <div id="topic-grid" class="grid grid-3"></div>
+</main>
+
+<button class="px-top" id="pxTop" aria-label="Back to top">↑</button>
+<div class="px-toast" id="pxToast" role="status" aria-live="polite"></div>
+<footer>SCRIPTURA — Grow in the Word. Test What You Know. · Scripture quotations from the New International Version (NIV)</footer>
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script src="js/learn.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(s) { return document.querySelector(s); }
+  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+
+  /* toast */
+  var toastEl = $('#pxToast'), toastT;
+  function note(m) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 1800); }
+
+  /* greeting + floating doves */
+  var hr = new Date().getHours();
+  $('#pxGreet').textContent = ' ' + (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + ' — peace be with you';
+  if (!reduce) {
+    var glow = $('#pxGlow'), icons = ['', '✦', '', '✦', '', '✦'];
+    for (var i = 0; i < 12; i++) {
+      var s = document.createElement('span');
+      s.textContent = icons[i % icons.length];
+      s.style.left = (Math.random() * 94) + '%';
+      s.style.fontSize = (0.9 + Math.random() * 1.2) + 'rem';
+      s.style.animationDuration = (9 + Math.random() * 9) + 's';
+      s.style.animationDelay = (Math.random() * 10) + 's';
+      glow.appendChild(s);
+    }
+  }
+
+  /* scroll bar, back to top, reveal */
+  var bar = $('#pxProgress'), topBtn = $('#pxTop');
+  function onScroll() {
+    var h = document.documentElement, m = h.scrollHeight - h.clientHeight;
+    bar.style.width = (m > 0 ? h.scrollTop / m * 100 : 0) + '%';
+    topBtn.classList.toggle('show', h.scrollTop > 600);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  var rv = $$('.px-reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.08 });
+    rv.forEach(function (r) { io.observe(r); });
+  } else { rv.forEach(function (r) { r.classList.add('in'); }); }
+
+  /* highlight the current category chip */
+  var cat = new URLSearchParams(location.search).get('category');
+  $$('#pxCats a').forEach(function (a) {
+    var c = new URL(a.href).searchParams.get('category');
+    if ((cat || null) === c) a.setAttribute('aria-current', 'page');
+  });
+
+  /* prayer card */
+  var pr = $('#pxPrayer'), pb = $('#pxPrayBtn');
+  pb.addEventListener('click', function () {
+    var open = pr.classList.toggle('open');
+    pb.textContent = open ? 'Amen ' : 'Open the prayer';
+    if (!open) note('Peace be with you ');
+  });
+
+  /* saved verses (same list as the home page) */
+  var KEY = 'scriptura_saved_verses';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+  function store(l) { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {} }
+  function isSaved(r) { return load().some(function (x) { return x.r === r; }); }
+  var VS = [
+    { t: 'Your word is a lamp for my feet, a light on my path.', r: 'Psalm 119:105 (NIV)' },
+    { t: 'Do your best to present yourself to God as one approved, a worker who does not need to be ashamed and who correctly handles the word of truth.', r: '2 Timothy 2:15 (NIV)' },
+    { t: 'All Scripture is God-breathed and is useful for teaching, rebuking, correcting and training in righteousness.', r: '2 Timothy 3:16 (NIV)' },
+    { t: 'Open my eyes that I may see wonderful things in your law.', r: 'Psalm 119:18 (NIV)' },
+    { t: 'The unfolding of your words gives light; it gives understanding to the simple.', r: 'Psalm 119:130 (NIV)' }
+  ];
+  var v = VS[Math.floor(Date.now() / 864e5) % VS.length], saveBtn = $('#lSave');
+  $('#lVerse').textContent = '“' + v.t + '”'; $('#lRef').textContent = v.r;
+  function sync() { var on = isSaved(v.r); saveBtn.classList.toggle('on', on); saveBtn.textContent = on ? '♥ Saved' : '♡ Save'; }
+  saveBtn.addEventListener('click', function () {
+    var l = load(), i = -1;
+    l.forEach(function (x, k) { if (x.r === v.r) i = k; });
+    if (i >= 0) { l.splice(i, 1); note('Removed from saved'); } else { l.unshift({ t: v.t, r: v.r }); note('Saved '); }
+    store(l); sync();
+  });
+  $('#lCopy').addEventListener('click', function () {
+    var t = '“' + v.t + '” — ' + v.r;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { note('Copied '); }, function () { note('Copy failed'); });
+    else note('Copy not supported here');
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

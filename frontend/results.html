@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Results — SCRIPTURA</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <a href="index.html" class="logo">📖 SCRIPTURA</a>
+  <button class="burger" aria-label="Menu">☰</button>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li><li><a href="learn.html">Learn</a></li>
+    <li><a href="quiz.html">Quiz</a></li><li><a href="leaderboard.html">Leaderboard</a></li>
+    <li><a href="progress.html">Progress</a></li><li><a href="instructions.html">Instructions</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+</div></nav>
+
+<main class="container">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem">
+    <h1>📋 Quiz Attempts for <span id="player-name"></span></h1>
+    <button id="change-name" class="btn-ghost">✏️ Change Name</button>
+  </div>
+  <p class="muted" style="margin:.5rem 0 1.2rem">Your previous attempts are saved and persist after refresh.</p>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Date & Time</th><th>Topic</th><th>Difficulty</th><th>Score</th><th>Percentage</th></tr></thead>
+    <tbody id="results-body"></tbody>
+  </table>
+  </div>
+  <div style="margin-top:1.4rem"><a href="quiz.html"><button class="btn-accent">✍️ Take Another Quiz</button></a></div>
+</main>
+
+<footer>SCRIPTURA — Grow in the Word. Test What You Know.</footer>
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script src="js/results.js"></script>
+</body>
+</html>

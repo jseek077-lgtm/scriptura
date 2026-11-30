@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz — SCRIPTURA</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+:root{--px-gold:#d4af37;--px-navy:#14284b;--px-sky:#eaf3fb;--px-teal:#1f7a74;--px-ink:#1d2433;--px-muted:#5b6577;--px-line:#e3e8ef;--px-shadow:0 8px 28px rgba(20,40,75,.10)}
+
+/* ---------- same extras as the home page ---------- */
+.px-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:999;background:linear-gradient(90deg,var(--px-gold),#f6e27a);transition:width .1s linear}
+.px-toast{position:fixed;left:50%;bottom:1.6rem;transform:translate(-50%,20px);opacity:0;background:var(--px-navy);color:#fff;padding:.7rem 1.2rem;border-radius:999px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;transition:all .3s ease;z-index:1000}
+.px-toast.show{opacity:1;transform:translate(-50%,0)}
+.hero{position:relative;overflow:hidden}
+.hero>*{position:relative;z-index:2}
+.px-glow{position:absolute!important;inset:0;z-index:1!important;pointer-events:none;overflow:hidden}
+.px-glow::before{content:"";position:absolute;left:50%;top:-30%;width:46rem;height:46rem;transform:translateX(-50%);background:radial-gradient(circle,rgba(255,236,170,.38),rgba(255,236,170,0) 65%);animation:pxPulse 7s ease-in-out infinite}
+.px-glow span{position:absolute;bottom:-2rem;opacity:0;animation:pxFloat linear infinite}
+@keyframes pxPulse{0%,100%{opacity:.65;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.08)}}
+@keyframes pxFloat{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.75}100%{transform:translateY(-26rem) translateX(2rem);opacity:0}}
+.px-greet{display:inline-block;margin:0 0 .7rem;padding:.35rem 1rem;border-radius:999px;font-size:.92rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff7d6;letter-spacing:.02em}
+.px-sec{margin:2.6rem 0;scroll-margin-top:5rem}
+.px-title{font-size:1.45rem;color:var(--px-navy);margin:0 0 .3rem;display:flex;align-items:center;gap:.6rem}
+.px-intro{color:var(--px-muted);line-height:1.65;max-width:62ch;margin:0 0 1.1rem}
+.px-reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.px-reveal.in{opacity:1;transform:none}
+.px-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.px-chip-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:999px;border:1px solid var(--px-line);background:#fff;color:var(--px-navy);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .15s ease}
+.px-chip-btn:hover{background:var(--px-navy);color:#fff;border-color:var(--px-navy);transform:translateY(-1px)}
+.px-chip-btn.on{background:#ffe8ec;border-color:#f4a6b5;color:#b3243f}
+.px-saved{display:grid;gap:.7rem}
+.px-saved-item{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;background:#fff;border:1px solid var(--px-line);border-left:4px solid var(--px-gold);border-radius:12px;padding:.9rem 1.1rem;animation:pxIn .3s ease both}
+.px-saved-item p{margin:0;line-height:1.6;font-family:Marcellus,Georgia,serif}
+.px-saved-item small{color:var(--px-teal);font-weight:700;display:block;margin-top:.3rem}
+.px-saved-item button{border:0;background:transparent;color:var(--px-muted);cursor:pointer;font-size:1.2rem;padding:.2rem .4rem;border-radius:8px}
+.px-saved-item button:hover{background:#ffe8ec;color:#b3243f}
+.px-empty{text-align:center;color:var(--px-muted);padding:1.3rem;background:var(--px-sky);border-radius:14px;border:1px dashed #bdd3e8}
+@keyframes pxIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- pray & breathe ---------- */
+.px-still{background:radial-gradient(circle at 30% 20%,#27508f,var(--px-navy) 60%,#0e1c36);color:#fff;border-radius:22px;padding:2rem 1.4rem;text-align:center;box-shadow:0 14px 40px rgba(20,40,75,.28)}
+.px-still .px-title{color:#fff;justify-content:center}
+.px-still .px-intro{color:#c9d8ec;margin-inline:auto;font-family:Marcellus,Georgia,serif;font-style:italic;font-size:1.05rem}
+.px-orb-wrap{height:11rem;display:grid;place-items:center}
+.px-orb{width:6rem;height:6rem;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:700;font-size:.85rem;padding:.4rem;background:radial-gradient(circle at 35% 30%,#fff6cf,var(--px-gold) 70%);color:#3b2f00;box-shadow:0 0 60px rgba(255,226,130,.55);transform:scale(1);transition:transform 4s ease-in-out}
+.px-orb.in{transform:scale(1.6)}
+.px-orb.out{transform:scale(1);transition-duration:6s}
+.px-still .px-chip-btn{background:var(--px-gold);border-color:var(--px-gold);color:#2a2100;padding:.6rem 1.4rem}
+.px-still .px-chip-btn:hover{background:#fff;color:var(--px-navy)}
+@keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.6)}50%{box-shadow:0 0 0 10px rgba(212,175,55,0)}}
+.glow-pulse{animation:pulseGold 1.6s ease-in-out infinite}
+
+/* ---------- memory verse challenge ---------- */
+.ch-card{border-top:3px solid var(--px-gold)}
+.ch-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.9rem;margin-bottom:.6rem}
+.ch-q{font-family:Marcellus,Georgia,serif;font-size:1.3rem;line-height:1.7;color:var(--px-ink);margin:.4rem 0 1rem}
+.blank{display:inline-block;min-width:6.5rem;text-align:center;border-bottom:2px solid var(--px-gold);color:var(--px-gold);transition:.3s}
+.blank.filled{color:var(--px-navy);font-weight:700}
+.ch-opts{display:flex;flex-wrap:wrap;gap:.6rem}
+.ch-opts button{padding:.6rem 1.3rem;border-radius:999px;border:2px solid var(--border);background:#fff;color:var(--px-navy);font:inherit;font-weight:600;transition:.2s}
+.ch-opts button:hover:not(:disabled){border-color:var(--px-gold);transform:translateY(-2px)}
+.ch-opts button.right{border-color:var(--green);background:rgba(21,128,61,.12)}
+.ch-opts button.nope{border-color:var(--red);background:rgba(185,28,28,.1);animation:sway .5s ease}
+.ch-opts button:disabled{cursor:default}
+#chAfter{display:none;margin-top:1rem}
+
+/* ---------- quiz ---------- */
+.quiz-shell{padding-top:0}
+#quiz-setup,#quiz-play .card,.q-card{border-top:3px solid var(--gold)}
+#quiz-setup:hover,#quiz-play .card:hover,#quiz-result .card:hover{transform:none;box-shadow:var(--shadow);border-color:var(--border)}
+#quiz-setup label{display:block;font-weight:600;color:var(--navy)}
+#quiz-setup select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(212,175,55,.22)}
+button:focus-visible,.option:focus-visible{outline:3px solid rgba(212,175,55,.7);outline-offset:2px}
+button[disabled]{opacity:.5;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+body.playing .q-extras{display:none}
+.stones{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:0 0 1rem}
+.stone{width:13px;height:13px;border-radius:50%;background:var(--border);transition:.4s}
+.stone.now{background:var(--gold);transform:scale(1.35);box-shadow:0 0 0 4px rgba(212,175,55,.25)}
+.stone.good{background:var(--green)}
+.stone.miss{background:var(--red)}
+.nudge{color:var(--muted);font-style:italic;margin:-.4rem 0 1rem;text-align:center}
+.q-card h3{font-size:1.4rem;line-height:1.45;margin-bottom:1.2rem}
+.option{position:relative;animation:lay .5s ease both;animation-delay:calc(var(--i) * 70ms)}
+@keyframes lay{from{opacity:0;transform:translateY(8px)}}
+.option:hover{transform:translateX(5px);box-shadow:0 6px 18px rgba(212,175,55,.22)}
+.option.correct .option-letter{background:var(--green)}
+.option.wrong{animation:sway .5s ease}
+.option.wrong .option-letter{background:var(--red)}
+@keyframes sway{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.locked .option{cursor:default}
+.locked .option:hover{transform:none;box-shadow:none;border-color:var(--border)}
+.locked .option.correct:hover{border-color:var(--green)}
+.locked .option.wrong:hover{border-color:var(--red)}
+.locked .option:not(.correct):not(.wrong){opacity:.6}
+.explain{animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.mote{position:absolute;width:7px;height:7px;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(#fff3c4,#d4af37);animation:float 1.4s ease-out forwards}
+@keyframes float{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),-46px) scale(.4)}}
+.petal{position:fixed;top:-20px;width:10px;height:14px;border-radius:70% 0 70% 0;opacity:.85;pointer-events:none;z-index:60;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(540deg);opacity:0}}
+.score-ring text{fill:var(--navy)}
+.ring-fg{stroke:var(--gold)}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .petal,.mote,.px-glow span{display:none}
+  .px-reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="px-progress" id="pxProgress"></div>
+<nav class="nav"><div class="nav-inner">
+  <a href="index.html" class="logo">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 6v6M9 9h6" stroke-width="1.4"/></svg>
+    <span class="logo-text">SCRIPTURA</span></a>
+  <button class="burger" aria-label="Menu">☰</button>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="learn.html">Learn</a></li>
+    <li><a href="quiz.html" class="active">Quiz</a></li>
+    <li><a href="leaderboard.html">Leaderboard</a></li>
+    <li><a href="progress.html">Progress</a></li>
+    <li><a href="instructions.html">Instructions</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+</div></nav>
+
+<header class="hero">
+  <div class="px-glow" id="pxGlow" aria-hidden="true"></div>
+  <p class="px-greet" id="pxGreet"> Peace be with you</p>
+  <h1>Bible Quiz</h1>
+  <p class="tagline"><span>✦</span> Grow in the Word. Test What You Know. <span>✦</span></p>
+  <p>Take your time. There is no timer here, only the Word. Pick a topic, answer at your own pace, and learn from every explanation.</p>
+  <div class="hero-actions">
+    <a href="#quiz-setup"><button class="btn-accent"> Begin a Quiz</button></a>
+    <a href="learn.html"><button class="btn-ghost"> Learn First</button></a>
+  </div>
+</header>
+
+<main class="container quiz-shell px-main">
+
+  <div id="quiz-setup" class="card" style="margin-top:-2.6rem;position:relative">
+    <h3>Prepare your quiz</h3>
+    <p class="muted" style="margin-bottom:1rem">All questions are from the New International Version (NIV). Choose what you would like to study today.</p>
+    <div style="display:grid;gap:.9rem">
+      <label>Topic
+        <select id="topic" style="width:100%;margin-top:.3rem"></select></label>
+      <label>Difficulty
+        <select id="difficulty" style="width:100%;margin-top:.3rem">
+          <option>Beginner</option><option selected>Intermediate</option><option>Advanced</option>
+        </select></label>
+      <label>Number of questions
+        <select id="count" style="width:100%;margin-top:.3rem">
+          <option>5</option><option selected>10</option><option>15</option>
+        </select></label>
+      <button id="start-quiz" class="btn-accent" style="margin-top:.5rem">Begin quiz</button>
+    </div>
+  </div>
+
+  <div id="quiz-play" style="display:none"></div>
+  <div id="quiz-result" style="display:none"></div>
+
+  <div class="q-extras">
+
+    <section class="px-sec px-reveal">
+      <div class="card verse-card">
+        <span class="badge">Verse of the Day</span>
+        <p id="qVerse" style="font-family:Marcellus,Georgia,serif;font-size:1.2rem;margin-top:.5rem"></p>
+        <p class="ref" id="qRef"></p>
+        <div class="px-actions">
+          <button class="px-chip-btn" id="qSave"> Save</button>
+          <button class="px-chip-btn" id="qCopy"> Copy</button>
+          <button class="px-chip-btn" id="qShare"> Share</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="px-sec px-reveal">
+      <div class="px-still">
+        <h2 class="px-title"> Pray &amp; Breathe</h2>
+        <p class="px-intro">“Lord, quiet my mind and open my heart. Help me to learn, to remember, and to rest in your peace. Amen.”</p>
+        <div class="px-orb-wrap"><div class="px-orb" id="pxOrb">Ready</div></div>
+        <button class="px-chip-btn" id="pxPray"> Pray &amp; breathe</button>
+      </div>
+    </section>
+
+    <section class="px-sec px-reveal">
+      <h2 class="px-title"> Memory Verse Challenge</h2>
+      <p class="px-intro">Fill in the missing word. Each verse you get right builds your streak.</p>
+      <div class="card ch-card">
+        <div class="ch-head"><span id="chNum"></span><span id="chStreak">Streak: 0</span></div>
+        <p class="ch-q" id="chQ"></p>
+        <div class="ch-opts" id="chOpts"></div>
+        <div id="chAfter">
+          <p class="ref" id="chRef"></p>
+          <div class="px-actions">
+            <button class="px-chip-btn" id="chSave">♡ Save</button>
+            <button class="px-chip-btn" id="chNext">Next verse →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="px-sec px-reveal">
+      <h2 class="px-title"> My Saved Verses</h2>
+      <p class="px-intro">Verses you save are kept on this device, and they are the same ones you see on the home page.</p>
+      <div class="px-saved" id="pxSaved"></div>
+    </section>
+
+  </div>
+</main>
+
+<div class="px-toast" id="pxToast" role="status" aria-live="polite"></div>
+<footer>SCRIPTURA — Grow in the Word. Test What You Know. · Scripture quotations from the New International Version (NIV)</footer>
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script src="js/quiz.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(s) { return document.querySelector(s); }
+  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+
+  /* ---- toast, greeting, doves, scroll bar, reveal ---- */
+  var toastEl = $('#pxToast'), toastT;
+  function note(m) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 1800); }
+  var hr = new Date().getHours();
+  $('#pxGreet').textContent = ' ' + (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + ' — peace be with you';
+  if (!reduce) {
+    var glow = $('#pxGlow'), icons = ['', '✦', '', '✦', '', '✦'];
+    for (var i = 0; i < 12; i++) {
+      var s = document.createElement('span');
+      s.textContent = icons[i % icons.length];
+      s.style.left = (Math.random() * 94) + '%';
+      s.style.fontSize = (0.9 + Math.random() * 1.2) + 'rem';
+      s.style.animationDuration = (9 + Math.random() * 9) + 's';
+      s.style.animationDelay = (Math.random() * 10) + 's';
+      glow.appendChild(s);
+    }
+  }
+  var bar = $('#pxProgress');
+  function onScroll() { var h = document.documentElement, m = h.scrollHeight - h.clientHeight; bar.style.width = (m > 0 ? h.scrollTop / m * 100 : 0) + '%'; }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  var rv = $$('.px-reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.08 });
+    rv.forEach(function (r) { io.observe(r); });
+  } else { rv.forEach(function (r) { r.classList.add('in'); }); }
+
+  /* ---- hide the extras while a quiz is running ---- */
+  var play = $('#quiz-play');
+  new MutationObserver(function () { document.body.classList.toggle('playing', play.style.display !== 'none'); })
+    .observe(play, { attributes: true, attributeFilter: ['style'] });
+  $('#start-quiz').addEventListener('click', function () { this.classList.remove('glow-pulse'); });
+
+  /* ---- saved verses (same list as the home page) ---- */
+  var KEY = 'scriptura_saved_verses';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+  function store(l) { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {} }
+  function isSaved(r) { return load().some(function (x) { return x.r === r; }); }
+  function toggle(t, r) {
+    var l = load(), i = -1;
+    l.forEach(function (x, k) { if (x.r === r) i = k; });
+    if (i >= 0) { l.splice(i, 1); note('Removed from saved'); } else { l.unshift({ t: t, r: r }); note('Saved '); }
+    store(l); renderSaved(); sync();
+  }
+  function renderSaved() {
+    var box = $('#pxSaved'), l = load(); box.innerHTML = '';
+    if (!l.length) { var e = document.createElement('div'); e.className = 'px-empty'; e.textContent = 'Nothing saved yet. Tap ♡ Save on any verse and it will appear here.'; box.appendChild(e); return; }
+    l.forEach(function (v) {
+      var row = document.createElement('div'); row.className = 'px-saved-item';
+      var left = document.createElement('div'), p = document.createElement('p'), sm = document.createElement('small');
+      p.textContent = '“' + v.t.replace(/^[“"]|[”"]$/g, '') + '”'; sm.textContent = v.r;
+      left.appendChild(p); left.appendChild(sm);
+      var rm = document.createElement('button'); rm.setAttribute('aria-label', 'Remove saved verse'); rm.textContent = '✕';
+      rm.addEventListener('click', function () { toggle(v.t, v.r); });
+      row.appendChild(left); row.appendChild(rm); box.appendChild(row);
+    });
+  }
+  function setBtn(b, on) { b.classList.toggle('on', on); b.textContent = on ? '♥ Saved' : '♡ Save'; }
+  function copy(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { note('Copied '); }, function () { note('Copy failed'); });
+    else note('Copy not supported here');
+  }
+  function share(t) { if (navigator.share) navigator.share({ text: t }).catch(function () {}); else { copy(t); } }
+
+  /* ---- verse of the day ---- */
+  var VOD = [
+    { t: 'Peace I leave with you; my peace I give you.', r: 'John 14:27' },
+    { t: 'Be still, and know that I am God.', r: 'Psalm 46:10' },
+    { t: 'Your word is a lamp for my feet, a light on my path.', r: 'Psalm 119:105' },
+    { t: 'Come to me, all you who are weary and burdened, and I will give you rest.', r: 'Matthew 11:28' },
+    { t: 'We love because he first loved us.', r: '1 John 4:19' },
+    { t: 'You will keep in perfect peace those whose minds are steadfast, because they trust in you.', r: 'Isaiah 26:3' },
+    { t: 'Trust in the Lord with all your heart and lean not on your own understanding.', r: 'Proverbs 3:5' }
+  ];
+  var v = VOD[Math.floor(Date.now() / 864e5) % VOD.length], vRef = v.r + ' (NIV)';
+  $('#qVerse').textContent = '“' + v.t + '”'; $('#qRef').textContent = vRef;
+  $('#qSave').addEventListener('click', function () { toggle(v.t, vRef); });
+  $('#qCopy').addEventListener('click', function () { copy('“' + v.t + '” — ' + vRef); });
+  $('#qShare').addEventListener('click', function () { share('“' + v.t + '” — ' + vRef + '\n\nShared from SCRIPTURA '); });
+
+  /* ---- pray & breathe: three slow breaths ---- */
+  var orb = $('#pxOrb'), pBtn = $('#pxPray'), run = false, tm = [], n = 0;
+  function after(f, ms) { tm.push(setTimeout(f, ms)); }
+  function breathe() {
+    if (!run) return;
+    orb.className = 'px-orb in'; orb.textContent = 'Breathe in';
+    after(function () { orb.className = 'px-orb out'; orb.textContent = 'Breathe out'; }, 4000);
+    after(function () { n++; if (n >= 3) done(); else breathe(); }, 10000);
+  }
+  function done() {
+    run = false; orb.className = 'px-orb'; orb.textContent = 'Amen '; pBtn.textContent = ' Pray again';
+    note('Peace be with you. Ready when you are.'); $('#start-quiz').classList.add('glow-pulse');
+  }
+  pBtn.addEventListener('click', function () {
+    if (run) { run = false; tm.forEach(clearTimeout); tm = []; orb.className = 'px-orb'; orb.textContent = 'Ready'; pBtn.textContent = ' Pray & breathe'; return; }
+    run = true; n = 0; pBtn.textContent = ' Stop'; breathe();
+  });
+
+  /* ---- memory verse challenge ---- */
+  var CH = [
+    { a: 'shepherd', o: ['rock', 'king'], pre: 'The Lord is my ', post: ', I lack nothing.', r: 'Psalm 23:1' },
+    { a: 'understanding', o: ['strength', 'wisdom'], pre: 'Trust in the Lord with all your heart and lean not on your own ', post: '.', r: 'Proverbs 3:5' },
+    { a: 'loved', o: ['saw', 'made'], pre: 'For God so ', post: ' the world that he gave his one and only Son.', r: 'John 3:16' },
+    { a: 'still', o: ['strong', 'silent'], pre: 'Be ', post: ', and know that I am God.', r: 'Psalm 46:10' },
+    { a: 'strength', o: ['wisdom', 'peace'], pre: 'I can do all this through him who gives me ', post: '.', r: 'Philippians 4:13' },
+    { a: 'patient', o: ['strong', 'quiet'], pre: 'Love is ', post: ', love is kind.', r: '1 Corinthians 13:4' }
+  ];
+  var ci = -1, streak = 0, locked = false, cur;
+  function shuffle(a) { return a.slice().sort(function () { return Math.random() - 0.5; }); }
+  function nextCh() {
+    ci = (ci + 1) % CH.length; cur = CH[ci]; locked = false;
+    $('#chNum').textContent = 'Verse ' + (ci + 1) + ' of ' + CH.length;
+    var q = $('#chQ'); q.textContent = cur.pre;
+    var bl = document.createElement('span'); bl.className = 'blank'; bl.id = 'chBlank'; bl.textContent = '_____'; q.appendChild(bl);
+    q.appendChild(document.createTextNode(cur.post));
+    var box = $('#chOpts'); box.innerHTML = '';
+    shuffle([cur.a].concat(cur.o)).forEach(function (w) {
+      var b = document.createElement('button'); b.textContent = w;
+      b.addEventListener('click', function () { pickCh(b, w); }); box.appendChild(b);
+    });
+    $('#chAfter').style.display = 'none';
+  }
+  function pickCh(btn, w) {
+    if (locked) return; locked = true;
+    var ok = w === cur.a;
+    $$('#chOpts button').forEach(function (b) { b.disabled = true; if (b.textContent === cur.a) b.classList.add('right'); });
+    if (!ok) btn.classList.add('nope');
+    var bl = $('#chBlank'); bl.textContent = cur.a; bl.classList.add('filled');
+    streak = ok ? streak + 1 : 0; $('#chStreak').textContent = 'Streak: ' + streak;
+    note(ok ? '🌿 That’s right. Well done!' : ' Not quite, and that’s okay.');
+    $('#chRef').textContent = ' ' + cur.r + ' (NIV)'; $('#chAfter').style.display = 'block'; sync();
+  }
+  function chFull() { return cur.pre + cur.a + cur.post; }
+  $('#chNext').addEventListener('click', nextCh);
+  $('#chSave').addEventListener('click', function () { toggle(chFull(), cur.r + ' (NIV)'); });
+  function sync() { setBtn($('#qSave'), isSaved(vRef)); if (cur) setBtn($('#chSave'), isSaved(cur.r + ' (NIV)')); }
+
+  nextCh(); renderSaved(); sync();
+})();
+</script>
+</body>
+</html>

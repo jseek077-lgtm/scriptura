@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaderboard — SCRIPTURA</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+:root{--px-gold:#d4af37;--px-navy:#14284b;--px-sky:#eaf3fb;--px-teal:#1f7a74;--px-ink:#1d2433;--px-muted:#5b6577;--px-line:#e3e8ef;--px-shadow:0 8px 28px rgba(20,40,75,.10)}
+
+/* ---------- same extras as the home page ---------- */
+.px-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:999;background:linear-gradient(90deg,var(--px-gold),#f6e27a);transition:width .1s linear}
+.px-toast{position:fixed;left:50%;bottom:1.6rem;transform:translate(-50%,20px);opacity:0;background:var(--px-navy);color:#fff;padding:.7rem 1.2rem;border-radius:999px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;transition:all .3s ease;z-index:1000}
+.px-toast.show{opacity:1;transform:translate(-50%,0)}
+.px-top{position:fixed;right:1.2rem;bottom:1.2rem;width:2.8rem;height:2.8rem;border-radius:50%;border:0;background:var(--px-navy);color:#fff;font-size:1.2rem;cursor:pointer;z-index:998;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .2s ease;padding:0}
+.px-top.show{opacity:1;pointer-events:auto}
+.px-top:hover{transform:translateY(-3px)}
+.hero{position:relative;overflow:hidden;padding:3.2rem 1.2rem 4.6rem}
+.hero>*{position:relative;z-index:2}
+.hero h1{font-size:clamp(2.2rem,7vw,3.8rem)}
+.px-glow{position:absolute!important;inset:0;z-index:1!important;pointer-events:none;overflow:hidden}
+.px-glow::before{content:"";position:absolute;left:50%;top:-30%;width:46rem;height:46rem;transform:translateX(-50%);background:radial-gradient(circle,rgba(255,236,170,.38),rgba(255,236,170,0) 65%);animation:pxPulse 7s ease-in-out infinite}
+.px-glow span{position:absolute;bottom:-2rem;opacity:0;animation:pxFloat linear infinite}
+@keyframes pxPulse{0%,100%{opacity:.65;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.08)}}
+@keyframes pxFloat{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.75}100%{transform:translateY(-26rem) translateX(2rem);opacity:0}}
+.px-greet{display:inline-block;margin:0 0 .7rem;padding:.35rem 1rem;border-radius:999px;font-size:.92rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff7d6;letter-spacing:.02em}
+.px-reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.px-reveal.in{opacity:1;transform:none}
+.px-title{font-size:1.5rem;color:var(--px-navy);margin:2.4rem 0 .4rem;display:flex;align-items:center;gap:.6rem}
+.px-intro{color:var(--px-muted);margin:0 0 1.1rem;max-width:62ch}
+.px-chip-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:999px;border:1px solid var(--px-line);background:#fff;color:var(--px-navy);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .15s ease}
+.px-chip-btn:hover{border-color:var(--px-gold);transform:translateY(-1px)}
+.px-chip-btn[aria-pressed=true]{background:var(--px-navy);border-color:var(--px-navy);color:#fff}
+
+/* ---------- podium ---------- */
+.lb-top{margin-top:-2.6rem;position:relative}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:1rem;align-items:end;margin-bottom:1.6rem}
+.pod{background:linear-gradient(160deg,#fff,var(--px-sky));border:1px solid var(--px-line);border-radius:18px;padding:1.1rem .8rem 1.2rem;text-align:center;box-shadow:var(--px-shadow);position:relative;animation:pxIn .6s ease both;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.pod:hover{transform:translateY(-6px);box-shadow:0 16px 34px rgba(20,40,75,.18)}
+.pod.p1{padding-top:1.7rem;border-top:3px solid var(--px-gold);background:linear-gradient(160deg,#fffdf3,#fff1c9)}
+.pod.p2{animation-delay:.1s}.pod.p3{animation-delay:.2s}
+.pod .medal{font-size:2rem;display:block;animation:pxBob 3.2s ease-in-out infinite}
+.pod.p1 .medal{font-size:2.6rem}
+.pod .nm{font-family:Cinzel,Georgia,serif;font-weight:700;color:var(--px-navy);font-size:1.05rem;margin:.3rem 0 .1rem;word-break:break-word}
+.pod .pc{font-size:1.8rem;font-weight:800;color:var(--px-navy);font-family:Cinzel,Georgia,serif}
+.pod .dt{font-size:.8rem;color:var(--px-muted)}
+.pod.empty{opacity:.55;cursor:default}
+@keyframes pxBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pxIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:620px){.podium{grid-template-columns:1fr}.pod.p1{order:-1}}
+
+/* ---------- stats ---------- */
+.lb-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin-bottom:1.2rem}
+.lb-stats .card{text-align:center;border-top:3px solid var(--px-gold)}
+.lb-stats .card:hover{transform:none}
+.lb-stats .n{font-family:Cinzel,Georgia,serif;font-size:2rem;font-weight:800;color:var(--px-navy)}
+.lb-stats p{color:var(--px-muted);font-size:.9rem}
+
+/* ---------- your standing ---------- */
+.you-card{display:none;background:radial-gradient(circle at 30% 20%,#27508f,var(--px-navy) 65%,#0e1c36);color:#fff;border-radius:var(--radius);padding:1.1rem 1.4rem;margin-bottom:1.2rem;box-shadow:0 10px 30px rgba(20,40,75,.25);font-family:Marcellus,Georgia,serif;font-size:1.1rem;line-height:1.6}
+.you-card b{color:#f3dd9a}
+.you-card.show{display:block;animation:pxIn .5s ease both}
+
+/* ---------- filters ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1rem}
+.filters .searchbar{flex:1;min-width:200px;max-width:none;margin:0!important;position:relative}
+.filters .searchbar input{width:100%;padding-left:2.4rem}
+.filters .searchbar::before{content:"";position:absolute;left:.8rem;top:50%;transform:translateY(-50%);font-size:.95rem;opacity:.7;z-index:1}
+.filters select{min-width:150px}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap}
+
+/* ---------- table ---------- */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius);box-shadow:var(--shadow)}
+.tbl-wrap table{box-shadow:none;min-width:620px}
+tbody tr{transition:background .2s ease,transform .2s ease}
+tbody tr:hover td{background:rgba(212,175,55,.12)!important}
+tbody tr.me td{background:rgba(31,122,116,.12)!important;font-weight:600}
+tbody tr.me td:first-child{box-shadow:inset 4px 0 0 var(--px-teal)}
+.you-tag{display:inline-block;margin-left:.4rem;padding:.05rem .5rem;border-radius:999px;background:var(--px-teal);color:#fff;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;vertical-align:middle}
+.pxbar{display:block;height:6px;border-radius:99px;background:var(--border);margin-top:.35rem;overflow:hidden;min-width:70px}
+.pxbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#e6c65c,var(--teal-dark));transition:width 1s ease}
+.nomatch{display:none;text-align:center;color:var(--px-muted);padding:1.4rem;background:var(--px-sky);border:1px dashed #bdd3e8;border-radius:14px;margin-top:1rem}
+.cta{text-align:center;margin-top:2rem}
+.px-verse{max-width:640px;margin:2.4rem auto 0;text-align:center;font-family:Marcellus,Georgia,serif;font-size:1.15rem;line-height:1.7;color:var(--px-navy)}
+.px-verse span{display:block;font-family:Inter,sans-serif;font-size:.85rem;color:var(--px-teal);font-weight:700;margin-top:.3rem}
+.petal{position:fixed;top:-20px;width:10px;height:14px;border-radius:70% 0 70% 0;opacity:.85;pointer-events:none;z-index:60;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(540deg);opacity:0}}
+.px-main :focus-visible,.hero :focus-visible{outline:3px solid rgba(212,175,55,.7);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .px-glow span,.petal{display:none}.px-reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="px-progress" id="pxProgress"></div>
+<nav class="nav"><div class="nav-inner">
+  <a href="index.html" class="logo">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 6v6M9 9h6" stroke-width="1.4"/></svg>
+    <span class="logo-text">SCRIPTURA</span></a>
+  <button class="burger" aria-label="Menu">☰</button>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="learn.html">Learn</a></li>
+    <li><a href="quiz.html">Quiz</a></li>
+    <li><a href="leaderboard.html" class="active">Leaderboard</a></li>
+    <li><a href="progress.html">Progress</a></li>
+    <li><a href="instructions.html">Instructions</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+</div></nav>
+
+<header class="hero">
+  <div class="px-glow" id="pxGlow" aria-hidden="true"></div>
+  <p class="px-greet" id="pxGreet"> Peace be with you</p>
+  <h1> Leaderboard</h1>
+  <p class="tagline"><span>✦</span> Grow in the Word. Test What You Know. <span>✦</span></p>
+  <p>Celebrate the faithful learners. Every quiz is a step of growth, whatever the score.</p>
+  <div class="hero-actions">
+    <a href="quiz.html"><button class="btn-accent"> Take a Quiz</button></a>
+    <a href="progress.html"><button class="btn-ghost"> My Progress</button></a>
+  </div>
+</header>
+
+<main class="container px-main">
+
+  <section class="lb-top px-reveal">
+    <div class="podium" id="podium" aria-label="Top three players"></div>
+    <div class="lb-stats" id="lbStats"></div>
+    <div class="you-card" id="youCard"></div>
+  </section>
+
+  <h2 class="px-title" Top 10 Quiz Performances</h2>
+  <p class="px-intro">Top 10 quiz performances. <span class="badge">Sample data included &amp; marked</span></p>
+
+  <div class="filters">
+    <div class="searchbar"><input id="lbSearch" type="text" placeholder="Search a player…" aria-label="Search a player"></div>
+    <select id="lbTopic" aria-label="Filter by topic"><option value="">All topics</option></select>
+    <div class="chips" id="lbDiff">
+      <button class="px-chip-btn" data-d="" aria-pressed="true">All</button>
+      <button class="px-chip-btn" data-d="Beginner" aria-pressed="false">Beginner</button>
+      <button class="px-chip-btn" data-d="Intermediate" aria-pressed="false">Intermediate</button>
+      <button class="px-chip-btn" data-d="Advanced" aria-pressed="false">Advanced</button>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Rank</th><th>Player</th><th>Topic</th><th>Difficulty</th><th>Percentage</th><th>Date</th></tr></thead>
+    <tbody id="board-body"></tbody>
+  </table>
+  </div>
+  <div class="nomatch" id="noMatch">No players match your search. Try clearing a filter. </div>
+
+  <p class="muted" style="margin-top:1rem;font-size:.9rem">
+    In this prototype, records are stored in a local SQLite database. A future version can connect a shared central database for multi-user competition.</p>
+
+  <p class="px-verse px-reveal">“Let us not become weary in doing good, for at the proper time we will reap a harvest if we do not give up.”<span>Galatians 6:9 (NIV)</span></p>
+
+  <div class="cta px-reveal"><a href="quiz.html"><button class="btn-accent"> Climb the board. Take a quiz</button></a></div>
+</main>
+
+<button class="px-top" id="pxTop" aria-label="Back to top">↑</button>
+<div class="px-toast" id="pxToast" role="status" aria-live="polite"></div>
+<footer>SCRIPTURA — Grow in the Word. Test What You Know. · Scripture quotations from the New International Version (NIV)</footer>
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script src="js/leaderboard.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(s) { return document.querySelector(s); }
+  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+
+  /* toast, greeting, doves, scroll bar, reveal */
+  var toastEl = $('#pxToast'), toastT;
+  function note(m) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 1800); }
+  var hr = new Date().getHours();
+  $('#pxGreet').textContent = ' ' + (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + ' — peace be with you';
+  if (!reduce) {
+    var glow = $('#pxGlow'), icons = ['', '✦', '', '✦', '', '✦'];
+    for (var i = 0; i < 12; i++) {
+      var s = document.createElement('span');
+      s.textContent = icons[i % icons.length];
+      s.style.left = (Math.random() * 94) + '%';
+      s.style.fontSize = (0.9 + Math.random() * 1.2) + 'rem';
+      s.style.animationDuration = (9 + Math.random() * 9) + 's';
+      s.style.animationDelay = (Math.random() * 10) + 's';
+      glow.appendChild(s);
+    }
+  }
+  var bar = $('#pxProgress'), topBtn = $('#pxTop');
+  function onScroll() { var h = document.documentElement, m = h.scrollHeight - h.clientHeight; bar.style.width = (m > 0 ? h.scrollTop / m * 100 : 0) + '%'; topBtn.classList.toggle('show', h.scrollTop > 600); }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  var rv = $$('.px-reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.08 });
+    rv.forEach(function (r) { io.observe(r); });
+  } else { rv.forEach(function (r) { r.classList.add('in'); }); }
+
+  /* petals to celebrate */
+  function petals() {
+    if (reduce) return;
+    var colors = ['#f3c9a0', '#e9d58a', '#cdd7a6', '#f0b8a8'];
+    for (var i = 0; i < 18; i++) {
+      var p = document.createElement('span'); p.className = 'petal';
+      p.style.left = Math.random() * 100 + 'vw'; p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (5 + Math.random() * 3) + 's'; p.style.animationDelay = (Math.random() * 1.2) + 's';
+      p.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      document.body.appendChild(p); setTimeout(function (el) { el.remove(); }.bind(null, p), 9500);
+    }
+  }
+
+  /* topic ids like "genesis" or "mixed" shown as readable names */
+  function pretty(s) {
+    if (/[A-Z]/.test(s)) return s;
+    if (s === 'mixed') return 'Mixed Topics';
+    return s.replace(/[-_]+/g, ' ').replace(/\b\w/g, function (m) { return m.toUpperCase(); });
+  }
+
+  /* ---- read the rows that leaderboard.js builds ---- */
+  var body = $('#board-body'), rows = [], me = '';
+  try { me = (typeof getPlayer === 'function' ? getPlayer() : '') || ''; } catch (e) {}
+  me = String(me).trim().toLowerCase();
+
+  function collect() {
+    rows = [];
+    $$('#board-body tr').forEach(function (tr) {
+      var c = tr.cells; if (c.length < 6) return;
+      if (!c[2].dataset.p) { c[2].textContent = pretty(c[2].textContent.trim()); c[2].dataset.p = '1'; }
+      rows.push({ tr: tr, rank: rows.length + 1,
+        name: (c[1].childNodes[0] || c[1]).textContent.trim(), topic: c[2].textContent.trim(),
+        diff: c[3].textContent.trim(), pct: parseFloat(c[4].textContent) || 0, date: c[5].textContent.trim() });
+    });
+  }
+  function decorate() {
+    rows.forEach(function (r) {
+      var cell = r.tr.cells[4];
+      if (!cell.querySelector('.pxbar')) {
+        var b = document.createElement('span'); b.className = 'pxbar'; var f = document.createElement('i'); b.appendChild(f); cell.appendChild(b);
+        requestAnimationFrame(function () { f.style.width = Math.min(100, r.pct) + '%'; });
+      }
+      if (me && r.name.toLowerCase() === me && !r.tr.classList.contains('me')) {
+        r.tr.classList.add('me'); var t = document.createElement('span'); t.className = 'you-tag'; t.textContent = 'you'; r.tr.cells[1].appendChild(t);
+      }
+    });
+  }
+  function podium() {
+    var box = $('#podium'); box.innerHTML = '';
+    var medals = ['🥇', '🥈', '🥉'], order = [1, 0, 2];
+    order.forEach(function (i) {
+      var r = rows[i], d = document.createElement('div'); d.className = 'pod p' + (i + 1) + (r ? '' : ' empty');
+      var m = document.createElement('span'); m.className = 'medal'; m.textContent = medals[i];
+      var n = document.createElement('div'); n.className = 'nm'; n.textContent = r ? r.name : 'Waiting for you';
+      var p = document.createElement('div'); p.className = 'pc'; p.textContent = r ? r.pct + '%' : '–';
+      var t = document.createElement('div'); t.className = 'dt'; t.textContent = r ? r.topic + ' · ' + r.diff : 'Take a quiz to claim this place';
+      d.append(m, n, p, t);
+      if (r) d.addEventListener('click', function () { petals(); note('Well done, ' + r.name + '! '); });
+      box.appendChild(d);
+    });
+  }
+  function countUp(el, to, suffix) {
+    if (reduce || !to) { el.textContent = to + suffix; return; }
+    var t0 = performance.now();
+    (function step(t) { var k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(to * k) + suffix; if (k < 1) requestAnimationFrame(step); })(t0);
+  }
+  function stats() {
+    var box = $('#lbStats'); box.innerHTML = '';
+    var names = {}; rows.forEach(function (r) { names[r.name] = 1; });
+    var top = rows.reduce(function (m, r) { return Math.max(m, r.pct); }, 0);
+    var avg = rows.length ? Math.round(rows.reduce(function (s, r) { return s + r.pct; }, 0) / rows.length) : 0;
+    [[rows.length, '', 'Performances listed'], [Object.keys(names).length, '', 'Players'], [top, '%', 'Top score'], [avg, '%', 'Average score']].forEach(function (x) {
+      var c = document.createElement('div'); c.className = 'card';
+      var n = document.createElement('div'); n.className = 'n'; var p = document.createElement('p'); p.textContent = x[2];
+      c.append(n, p); box.appendChild(c); countUp(n, x[0], x[1]);
+    });
+  }
+  function you() {
+    var box = $('#youCard'); if (!me) { box.classList.remove('show'); return; }
+    var mine = rows.filter(function (r) { return r.name.toLowerCase() === me; });
+    box.classList.add('show'); box.textContent = '';
+    if (mine.length) {
+      var best = mine.reduce(function (a, b) { return b.pct > a.pct ? b : a; });
+      box.append(' ', Object.assign(document.createElement('b'), { textContent: best.name }), ', your best is ', Object.assign(document.createElement('b'), { textContent: best.pct + '%' }), ' on ' + best.topic + ', ranked #' + best.rank + '. Keep growing!');
+    } else {
+      box.append(' You are not on the board yet. Take a quiz and your name could appear here.');
+    }
+  }
+  function topics() {
+    var sel = $('#lbTopic'), cur = sel.value, seen = {};
+    sel.innerHTML = '<option value="">All topics</option>';
+    rows.forEach(function (r) { if (r.topic && !seen[r.topic]) { seen[r.topic] = 1; var o = document.createElement('option'); o.value = r.topic; o.textContent = r.topic; sel.appendChild(o); } });
+    sel.value = cur;
+  }
+
+  /* ---- filters ---- */
+  var fDiff = '';
+  function applyFilters() {
+    var q = $('#lbSearch').value.trim().toLowerCase(), tp = $('#lbTopic').value, shown = 0;
+    rows.forEach(function (r) {
+      var ok = (!q || r.name.toLowerCase().indexOf(q) > -1) && (!tp || r.topic === tp) && (!fDiff || r.diff === fDiff);
+      r.tr.style.display = ok ? '' : 'none'; if (ok) shown++;
+    });
+    $('#noMatch').style.display = rows.length && !shown ? 'block' : 'none';
+  }
+  $('#lbSearch').addEventListener('input', applyFilters);
+  $('#lbTopic').addEventListener('change', applyFilters);
+  $$('#lbDiff button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      fDiff = b.dataset.d; $$('#lbDiff button').forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); applyFilters();
+    });
+  });
+
+  /* rebuild whenever leaderboard.js (re)fills the table */
+  var timer;
+  function refresh() { collect(); decorate(); podium(); stats(); you(); topics(); applyFilters(); }
+  new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(refresh, 60); }).observe(body, { childList: true });
+  refresh();
+})();
+</script>
+</body>
+</html>

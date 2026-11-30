@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — SCRIPTURA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0f1720;--panel:#17212d;--card:#1d2a39;--line:#2a3a4d;--text:#e7eef5;--muted:#8fa3b8;
+  --teal:#2dd4bf;--red:#f87171;--gold:#fbbf24;--radius:12px}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;
+  min-height:100vh;display:flex;flex-direction:column}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-weight:400}
+
+.topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;
+  padding:.8rem 2rem;background:rgba(23,33,45,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700;letter-spacing:.04em}
+.brand svg{width:24px;height:24px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top-actions{display:flex;gap:1rem;align-items:center}
+.top-actions a{color:var(--teal);text-decoration:none;font-size:.9rem}
+.top-actions a:hover{text-decoration:underline}
+
+.tabs{display:flex;gap:.4rem;padding:.8rem 2rem 0;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1.1rem;cursor:pointer;border-radius:10px 10px 0 0;color:var(--muted);white-space:nowrap;transition:.2s}
+.tab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab:hover{color:var(--text);background:var(--panel)}
+.tab.active{color:var(--teal);background:var(--panel);border-bottom:2px solid var(--teal)}
+
+/* full-screen layout: no max-width, panel fills the page */
+main{flex:1;width:100%;max-width:none;margin:0;padding:1.4rem 2rem;display:flex;flex-direction:column}
+.panel{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem 2rem}
+h2{margin-bottom:1rem;font-size:1.3rem}
+h3{font-size:.95rem;color:var(--muted);margin-bottom:.8rem;font-weight:600}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin-bottom:1.2rem}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem;text-align:center}
+.stat span{display:block;font-size:2.1rem;font-weight:700;color:var(--teal)}
+.stat small{color:var(--muted)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
+.card canvas{max-height:300px}
+.lb{list-style:none;padding:0}
+.lb li{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.lb li:last-child{border:0}
+
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-bottom:1.4rem}
+.full{grid-column:1/-1}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.3rem}
+input,select,textarea{width:100%;padding:.6rem .75rem;background:var(--bg);color:var(--text);
+  border:1px solid var(--line);border-radius:8px;font:inherit;transition:.2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.15)}
+input:disabled{opacity:.6}
+textarea{min-height:110px;resize:vertical}
+.actions{display:flex;gap:.6rem;flex-wrap:wrap}
+
+.btn,.btn-teal,.btn-red{padding:.55rem 1.1rem;border:1px solid var(--line);background:var(--card);color:var(--text);
+  border-radius:8px;cursor:pointer;font:inherit;transition:.2s}
+.btn:hover,.btn-teal:hover,.btn-red:hover{filter:brightness(1.2)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn-teal{background:var(--teal);color:#062b27;border-color:var(--teal);font-weight:600}
+.btn-red{background:var(--red);color:#2b0606;border-color:var(--red);font-weight:600}
+.btn-sm{padding:.3rem .6rem;font-size:.8rem}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.toolbar .search{flex:1;min-width:200px}
+.toolbar select{width:auto}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;padding:.7rem;background:var(--card);color:var(--muted);font-weight:600;user-select:none;white-space:nowrap}
+th[data-sort]{cursor:pointer}
+th[data-sort]:hover{color:var(--teal)}
+/* sort indicator drawn with CSS, no symbols */
+th[data-sort]::after{content:"";display:inline-block;margin-left:.5rem;vertical-align:middle;
+  border:4px solid transparent;border-top-color:currentColor;border-bottom-width:0;opacity:.3}
+th.asc::after{border:4px solid transparent;border-bottom-color:currentColor;border-top-width:0;opacity:1;color:var(--teal)}
+th.desc::after{border:4px solid transparent;border-top-color:currentColor;border-bottom-width:0;opacity:1;color:var(--teal)}
+td{padding:.65rem .7rem;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:hover{background:rgba(45,212,191,.05)}
+.empty{text-align:center;color:var(--muted);padding:1.5rem}
+.badge{display:inline-block;padding:.1rem .6rem;border-radius:99px;font-size:.75rem;font-weight:600;
+  background:rgba(45,212,191,.15);color:var(--teal)}
+.badge.Intermediate{background:rgba(251,191,36,.15);color:var(--gold)}
+.badge.Advanced{background:rgba(248,113,113,.15);color:var(--red)}
+.pct-good{color:var(--teal)}.pct-mid{color:var(--gold)}.pct-low{color:var(--red)}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:.6rem;margin-top:.8rem;color:var(--muted);font-size:.85rem}
+
+.preview{background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:.8rem;margin-top:.5rem;font-size:.9rem}
+.preview .opt{padding:.25rem .5rem;border-radius:6px;margin-top:.25rem}
+.preview .opt.ok{background:rgba(45,212,191,.15);color:var(--teal)}
+
+.toast{position:fixed;bottom:1.4rem;right:1.4rem;background:var(--teal);color:#062b27;padding:.7rem 1.1rem;
+  border-radius:10px;font-weight:600;opacity:0;transform:translateY(20px);pointer-events:none;transition:.3s;z-index:50}
+.toast.show{opacity:1;transform:none}
+.toast.err{background:var(--red);color:#2b0606}
+@media(max-width:700px){
+  .topbar,.tabs{padding-left:1rem;padding-right:1rem}
+  main{padding:.8rem}.panel{padding:1rem}
+  .charts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 6v6M9 9h6"/></svg>
+    SCRIPTURA ADMIN
+  </div>
+  <div class="top-actions">
+    <a href="../frontend/index.html">View Site</a>
+    <button class="btn-red" id="logout">Log Out</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <div class="tab active" data-tab="dashboard">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+    Home
+  </div>
+  <div class="tab" data-tab="topics">
+    <svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
+    Topics
+  </div>
+  <div class="tab" data-tab="questions">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+    Quiz
+  </div>
+  <div class="tab" data-tab="attempts">
+    <svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+    Attempts
+  </div>
+</nav>
+
+<main>
+<!-- DASHBOARD -->
+<section class="panel" id="panel-dashboard">
+  <h2>Overview</h2>
+  <div class="stats">
+    <div class="stat"><span id="s_topics">0</span><small>Topics</small></div>
+    <div class="stat"><span id="s_questions">0</span><small>Questions</small></div>
+    <div class="stat"><span id="s_attempts">0</span><small>Quiz Attempts</small></div>
+    <div class="stat"><span id="s_players">0</span><small>Unique Players</small></div>
+    <div class="stat"><span id="s_avg">0%</span><small>Average Score</small></div>
+  </div>
+  <div class="charts">
+    <div class="card"><h3>Attempts per Topic</h3><canvas id="c_topics"></canvas></div>
+    <div class="card"><h3>Questions by Difficulty</h3><canvas id="c_diff"></canvas></div>
+    <div class="card"><h3>Average Score by Difficulty (%)</h3><canvas id="c_avg"></canvas></div>
+    <div class="card"><h3>Attempts Over Time</h3><canvas id="c_time"></canvas></div>
+    <div class="card"><h3>Questions per Topic</h3><canvas id="c_qtopic"></canvas></div>
+    <div class="card"><h3>Top Players (best average)</h3><ol class="lb" id="leaderboard"></ol></div>
+  </div>
+</section>
+
+<!-- TOPICS -->
+<section class="panel hidden" id="panel-topics">
+  <h2>Manage Learning Topics</h2>
+  <form id="topic-form" class="form-grid">
+    <div><label>Topic ID (slug, e.g. "ruth")</label><input id="t_id" required pattern="[a-z0-9\-_]+" title="lowercase letters, numbers, hyphens"></div>
+    <div><label>Name</label><input id="t_name" required></div>
+    <div><label>Category</label>
+      <select id="t_cat"><option>Books</option><option>People</option>
+      <option>Events</option><option>Teachings</option><option>Places</option></select></div>
+    <div><label>Bible Reference</label><input id="t_ref" required></div>
+    <div class="full"><label>Short Description</label><input id="t_desc" required></div>
+    <div class="full"><label>Full Learning Content <small id="t_count" class="muted">0 chars</small></label><textarea id="t_content" required></textarea></div>
+    <div class="full actions">
+      <button class="btn-teal" type="submit">Save Topic</button>
+      <button class="btn" type="reset" id="t_reset">Clear</button>
+    </div>
+  </form>
+  <div class="toolbar">
+    <input class="search" id="t_search" placeholder="Search topics...">
+    <select id="t_filter"><option value="">All categories</option><option>Books</option><option>People</option><option>Events</option><option>Teachings</option><option>Places</option></select>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Reference</th><th>Questions</th><th>Actions</th></tr></thead>
+    <tbody id="topics-table"></tbody></table></div>
+</section>
+
+<!-- QUESTIONS -->
+<section class="panel hidden" id="panel-questions">
+  <h2>Manage Quiz Questions</h2>
+  <form id="question-form" class="form-grid">
+    <div><label>Question ID (e.g. "q101")</label><input id="q_id" required></div>
+    <div><label>Topic</label><select id="q_topic_id"></select></div>
+    <div><label>Difficulty</label>
+      <select id="q_diff"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+    <div><label>Correct Answer</label>
+      <select id="q_correct"><option value="a">A</option><option value="b">B</option>
+      <option value="c">C</option><option value="d">D</option></select></div>
+    <div class="full"><label>Question Text</label><textarea id="q_text" required></textarea></div>
+    <div><label>Option A</label><input id="q_a" required></div>
+    <div><label>Option B</label><input id="q_b" required></div>
+    <div><label>Option C</label><input id="q_c" required></div>
+    <div><label>Option D</label><input id="q_d" required></div>
+    <div class="full"><label>Explanation</label><textarea id="q_expl" required></textarea></div>
+    <div class="full"><label>Bible Reference</label><input id="q_ref" required></div>
+    <div class="full"><label>Live Preview</label><div class="preview" id="q_preview">Start typing to preview…</div></div>
+    <div class="full actions">
+      <button class="btn-teal" type="submit">Save Question</button>
+      <button class="btn" type="reset" id="q_reset">Clear</button>
+    </div>
+  </form>
+  <div class="toolbar">
+    <input class="search" id="q_search" placeholder="Search questions...">
+    <select id="q_fTopic"><option value="">All topics</option></select>
+    <select id="q_fDiff"><option value="">All difficulties</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Topic</th><th>Difficulty</th><th>Question</th><th>Key</th><th>Actions</th></tr></thead>
+    <tbody id="questions-table"></tbody></table></div>
+</section>
+
+<!-- ATTEMPTS -->
+<section class="panel hidden" id="panel-attempts">
+  <h2>All Quiz Attempts</h2>
+  <div class="toolbar">
+    <input class="search" id="a_search" placeholder="Search player...">
+    <select id="a_fTopic"><option value="">All topics</option></select>
+    <select id="a_fDiff"><option value="">All difficulties</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+    <button class="btn-teal" id="a_export">Export CSV</button>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr>
+      <th data-sort="player_name">Player</th><th data-sort="topic_id">Topic</th><th data-sort="difficulty">Difficulty</th>
+      <th data-sort="correct_answers">Score</th><th data-sort="score_percentage">%</th><th data-sort="date_time">Date</th>
+    </tr></thead>
+    <tbody id="attempts-table"></tbody></table></div>
+  <div class="pager">
+    <button class="btn btn-sm" id="a_prev">Prev</button>
+    <span id="a_page">Page 1</span>
+    <button class="btn btn-sm" id="a_next">Next</button>
+  </div>
+</section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "http://localhost:5000/api";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LEVELS = ["Beginner", "Intermediate", "Advanced"];
+const PAGE_SIZE = 10;
+let topics = [], questions = [], attempts = [], charts = {};
+let sortKey = "date_time", sortDir = -1, page = 1;
+
+/* ---------- helpers ---------- */
+async function api(path, options = {}) {
+  const res = await fetch(API + path, {
+    ...options,
+    headers: { "Content-Type": "application/json",
+               "Authorization": "Bearer " + localStorage.getItem("admin_token") },
+  });
+  if (res.status === 401) { localStorage.removeItem("admin_token"); location.href = "login.html"; return; }
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.status);
+  return res.json().catch(() => ({}));
+}
+function toast(m, err) {
+  const t = $("toast"); t.textContent = m; t.className = "toast show" + (err ? " err" : "");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2500);
+}
+const topicName = id => (topics.find(t => t.topic_id === id) || {}).topic_name || id;
+const avgOf = list => list.length ? Math.round(list.reduce((s, a) => s + Number(a.score_percentage || 0), 0) / list.length) : 0;
+const pctClass = p => p >= 70 ? "pct-good" : p >= 40 ? "pct-mid" : "pct-low";
+const dayOf = a => String(a.date_time || "").slice(0, 10);
+
+/* ---------- tabs / logout ---------- */
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x => x.classList.add("hidden"));
+  t.classList.add("active");
+  $("panel-" + t.dataset.tab).classList.remove("hidden");
+  if (t.dataset.tab === "dashboard") renderCharts();
+});
+$("logout").onclick = async () => {
+  await api("/admin/logout", { method: "POST" }).catch(() => {});
+  localStorage.removeItem("admin_token"); location.href = "login.html";
+};
+
+/* ---------- load ---------- */
+async function loadAll() {
+  try {
+    [topics, questions, attempts] = await Promise.all([api("/topics"), api("/questions/all"), api("/attempts")]);
+    fillTopicSelects(); renderTopics(); renderQuestions(); renderAttempts(); renderStats(); renderCharts();
+  } catch (e) { toast("Failed to load: " + e.message, true); }
+}
+function fillTopicSelects() {
+  const opts = topics.map(t => `<option value="${esc(t.topic_id)}">${esc(t.topic_name)}</option>`).join("");
+  $("q_topic_id").innerHTML = opts;
+  ["q_fTopic", "a_fTopic"].forEach(id => {
+    const cur = $(id).value;
+    $(id).innerHTML = `<option value="">All topics</option>` + opts;
+    $(id).value = cur;
+  });
+}
+
+/* ---------- topics ---------- */
+function renderTopics() {
+  const q = $("t_search").value.toLowerCase(), cat = $("t_filter").value;
+  const rows = topics.filter(t => (!cat || t.category === cat) &&
+    (t.topic_name + t.topic_id + t.bible_reference).toLowerCase().includes(q));
+  $("topics-table").innerHTML = rows.map(t => `<tr>
+    <td>${esc(t.topic_id)}</td><td>${esc(t.topic_name)}</td>
+    <td><span class="badge">${esc(t.category)}</span></td><td>${esc(t.bible_reference)}</td>
+    <td>${questions.filter(x => x.topic_id === t.topic_id).length}</td>
+    <td><button class="btn btn-sm" onclick="editTopic('${esc(t.topic_id)}')">Edit</button>
+        <button class="btn-red btn-sm" onclick="delTopic('${esc(t.topic_id)}')">Delete</button></td></tr>`).join("")
+    || `<tr><td colspan="6" class="empty">No topics found</td></tr>`;
+}
+["t_search", "t_filter"].forEach(i => $(i).oninput = renderTopics);
+$("t_content").oninput = () => $("t_count").textContent = $("t_content").value.length + " chars";
+$("t_reset").onclick = () => { $("t_id").disabled = false; $("t_count").textContent = "0 chars"; };
+
+window.delTopic = async id => {
+  if (!confirm("Delete topic '" + id + "' and its questions?")) return;
+  try { await api("/topics/" + id, { method: "DELETE" }); toast("Topic deleted"); loadAll(); }
+  catch (e) { toast(e.message, true); }
+};
+window.editTopic = id => {
+  const t = topics.find(x => x.topic_id === id);
+  document.querySelector('[data-tab="topics"]').click();
+  $("t_id").value = t.topic_id; $("t_id").disabled = true;
+  $("t_name").value = t.topic_name; $("t_cat").value = t.category;
+  $("t_desc").value = t.description; $("t_content").value = t.content; $("t_ref").value = t.bible_reference;
+  $("t_count").textContent = (t.content || "").length + " chars";
+  $("topic-form").scrollIntoView({ behavior: "smooth" });
+};
+$("topic-form").onsubmit = async e => {
+  e.preventDefault();
+  const body = { topic_id: $("t_id").value.trim(), topic_name: $("t_name").value, category: $("t_cat").value,
+    description: $("t_desc").value, content: $("t_content").value, bible_reference: $("t_ref").value };
+  try {
+    if ($("t_id").disabled) await api("/topics/" + body.topic_id, { method: "PUT", body: JSON.stringify(body) });
+    else await api("/topics", { method: "POST", body: JSON.stringify(body) });
+    toast("Topic saved"); e.target.reset(); $("t_id").disabled = false; $("t_count").textContent = "0 chars"; loadAll();
+  } catch (err) { toast(err.message, true); }
+};
+
+/* ---------- questions ---------- */
+function renderQuestions() {
+  const q = $("q_search").value.toLowerCase(), tp = $("q_fTopic").value, df = $("q_fDiff").value;
+  const rows = questions.filter(x => (!tp || x.topic_id === tp) && (!df || x.difficulty === df) &&
+    (x.question_text + x.question_id).toLowerCase().includes(q));
+  $("questions-table").innerHTML = rows.map(x => `<tr>
+    <td>${esc(x.question_id)}</td><td>${esc(topicName(x.topic_id))}</td>
+    <td><span class="badge ${esc(x.difficulty)}">${esc(x.difficulty)}</span></td>
+    <td>${esc(x.question_text.slice(0, 60))}${x.question_text.length > 60 ? "…" : ""}</td>
+    <td><b>${esc((x.correct_answer || "").toUpperCase())}</b></td>
+    <td><button class="btn btn-sm" onclick="editQ('${esc(x.question_id)}')">Edit</button>
+        <button class="btn-red btn-sm" onclick="delQ('${esc(x.question_id)}')">Delete</button></td></tr>`).join("")
+    || `<tr><td colspan="6" class="empty">No questions found</td></tr>`;
+}
+["q_search", "q_fTopic", "q_fDiff"].forEach(i => $(i).oninput = renderQuestions);
+
+function renderPreview() {
+  const text = $("q_text").value.trim();
+  if (!text) { $("q_preview").textContent = "Start typing to preview…"; return; }
+  const key = $("q_correct").value;
+  $("q_preview").innerHTML = `<b>${esc(text)}</b>` + ["a", "b", "c", "d"].map(k =>
+    `<div class="opt ${k === key ? "ok" : ""}">${k.toUpperCase()}. ${esc($("q_" + k).value)}${k === key ? " (correct answer)" : ""}</div>`).join("");
+}
+["q_text", "q_a", "q_b", "q_c", "q_d"].forEach(i => $(i).addEventListener("input", renderPreview));
+$("q_correct").addEventListener("change", renderPreview);
+$("q_reset").onclick = () => { $("q_id").disabled = false; setTimeout(renderPreview); };
+
+window.delQ = async id => {
+  if (!confirm("Delete question " + id + "?")) return;
+  try { await api("/questions/" + id, { method: "DELETE" }); toast("Question deleted"); loadAll(); }
+  catch (e) { toast(e.message, true); }
+};
+window.editQ = id => {
+  const q = questions.find(x => x.question_id === id);
+  document.querySelector('[data-tab="questions"]').click();
+  $("q_id").value = q.question_id; $("q_id").disabled = true;
+  $("q_topic_id").value = q.topic_id; $("q_diff").value = q.difficulty; $("q_text").value = q.question_text;
+  ["a", "b", "c", "d"].forEach(k => $("q_" + k).value = (q.options || {})[k] ?? "");
+  $("q_correct").value = q.correct_answer; $("q_expl").value = q.explanation; $("q_ref").value = q.bible_reference;
+  renderPreview();
+  $("question-form").scrollIntoView({ behavior: "smooth" });
+};
+$("question-form").onsubmit = async e => {
+  e.preventDefault();
+  const body = { question_id: $("q_id").value.trim(), topic_id: $("q_topic_id").value, difficulty: $("q_diff").value,
+    question_text: $("q_text").value,
+    options: { a: $("q_a").value, b: $("q_b").value, c: $("q_c").value, d: $("q_d").value },
+    correct_answer: $("q_correct").value, explanation: $("q_expl").value, bible_reference: $("q_ref").value };
+  try {
+    if ($("q_id").disabled) await api("/questions/" + body.question_id, { method: "PUT", body: JSON.stringify(body) });
+    else await api("/questions", { method: "POST", body: JSON.stringify(body) });
+    toast("Question saved"); e.target.reset(); $("q_id").disabled = false; renderPreview(); loadAll();
+  } catch (err) { toast(err.message, true); }
+};
+
+/* ---------- attempts (sort + filter + paging) ---------- */
+function filteredAttempts() {
+  const q = $("a_search").value.toLowerCase(), tp = $("a_fTopic").value, df = $("a_fDiff").value;
+  return attempts
+    .filter(a => (!tp || a.topic_id === tp) && (!df || a.difficulty === df) &&
+      String(a.player_name).toLowerCase().includes(q))
+    .sort((a, b) => {
+      const x = a[sortKey], y = b[sortKey];
+      const n = typeof x === "number" || (!isNaN(x) && !isNaN(y) && x !== "" && y !== "");
+      return (n ? Number(x) - Number(y) : String(x ?? "").localeCompare(String(y ?? ""))) * sortDir;
+    });
+}
+function renderAttempts() {
+  const all = filteredAttempts(), pages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+  page = Math.min(page, pages);
+  const rows = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  $("attempts-table").innerHTML = rows.map(a => `<tr>
+    <td>${esc(a.player_name)}</td><td>${esc(topicName(a.topic_id))}</td>
+    <td><span class="badge ${esc(a.difficulty)}">${esc(a.difficulty)}</span></td>
+    <td>${a.correct_answers}/${a.total_questions}</td>
+    <td><b class="${pctClass(a.score_percentage)}">${a.score_percentage}%</b></td>
+    <td>${esc(a.date_time)}</td></tr>`).join("")
+    || `<tr><td colspan="6" class="empty">No attempts recorded yet.</td></tr>`;
+  $("a_page").textContent = `Page ${page} of ${pages} (${all.length} results)`;
+  $("a_prev").disabled = page <= 1; $("a_next").disabled = page >= pages;
+  document.querySelectorAll("th[data-sort]").forEach(th => {
+    th.classList.toggle("asc", th.dataset.sort === sortKey && sortDir === 1);
+    th.classList.toggle("desc", th.dataset.sort === sortKey && sortDir === -1);
+  });
+}
+["a_search", "a_fTopic", "a_fDiff"].forEach(i => $(i).oninput = () => { page = 1; renderAttempts(); });
+$("a_prev").onclick = () => { page--; renderAttempts(); };
+$("a_next").onclick = () => { page++; renderAttempts(); };
+document.querySelectorAll("th[data-sort]").forEach(th => th.onclick = () => {
+  const k = th.dataset.sort;
+  sortDir = sortKey === k ? -sortDir : 1; sortKey = k; renderAttempts();
+});
+$("a_export").onclick = () => {
+  const lines = [["Player", "Topic", "Difficulty", "Correct", "Total", "Percent", "Date"],
+    ...filteredAttempts().map(a => [a.player_name, topicName(a.topic_id), a.difficulty,
+      a.correct_answers, a.total_questions, a.score_percentage, a.date_time])];
+  const csv = lines.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  link.download = "scriptura-attempts.csv"; link.click();
+};
+
+/* ---------- dashboard ---------- */
+function renderStats() {
+  $("s_topics").textContent = topics.length;
+  $("s_questions").textContent = questions.length;
+  $("s_attempts").textContent = attempts.length;
+  $("s_players").textContent = new Set(attempts.map(a => String(a.player_name).toLowerCase())).size;
+  $("s_avg").textContent = avgOf(attempts) + "%";
+}
+function makeChart(id, type, labels, data, label) {
+  if (charts[id]) charts[id].destroy();
+  const colors = ["#2dd4bf", "#fbbf24", "#f87171", "#60a5fa", "#a78bfa", "#fb923c", "#34d399"];
+  const pie = type === "doughnut";
+  charts[id] = new Chart($(id), {
+    type,
+    data: { labels, datasets: [{ label, data, backgroundColor: pie ? colors : "rgba(45,212,191,.6)",
+      borderColor: pie ? "#17212d" : "#2dd4bf", tension: .3, fill: type === "line" }] },
+    options: { responsive: true,
+      plugins: { legend: { display: pie, labels: { color: "#8fa3b8" } } },
+      scales: pie ? {} : {
+        x: { ticks: { color: "#8fa3b8" }, grid: { color: "#2a3a4d" } },
+        y: { beginAtZero: true, ticks: { color: "#8fa3b8", precision: 0 }, grid: { color: "#2a3a4d" } } } }
+  });
+}
+function renderCharts() {
+  if (typeof Chart === "undefined") return;
+  const perTopic = {};
+  attempts.forEach(a => { const n = topicName(a.topic_id); perTopic[n] = (perTopic[n] || 0) + 1; });
+  makeChart("c_topics", "bar", Object.keys(perTopic), Object.values(perTopic), "Attempts");
+
+  makeChart("c_diff", "doughnut", LEVELS, LEVELS.map(l => questions.filter(q => q.difficulty === l).length));
+
+  makeChart("c_avg", "bar", LEVELS, LEVELS.map(l => avgOf(attempts.filter(a => a.difficulty === l))), "Avg %");
+
+  const byDay = {};
+  attempts.forEach(a => { const d = dayOf(a); if (d) byDay[d] = (byDay[d] || 0) + 1; });
+  const days = Object.keys(byDay).sort();
+  makeChart("c_time", "line", days, days.map(d => byDay[d]), "Attempts");
+
+  makeChart("c_qtopic", "bar", topics.map(t => t.topic_name),
+    topics.map(t => questions.filter(q => q.topic_id === t.topic_id).length), "Questions");
+
+  // leaderboard: best average per player (min 1 attempt), top 5
+  const by = {};
+  attempts.forEach(a => { (by[a.player_name] = by[a.player_name] || []).push(a); });
+  const top = Object.entries(by).map(([n, l]) => [n, avgOf(l), l.length])
+    .sort((a, b) => b[1] - a[1] || b[2] - a[2]).slice(0, 5);
+  $("leaderboard").innerHTML = top.map((p, i) =>
+    `<li><span>${i + 1}. ${esc(p[0])} <small class="muted">(${p[2]} quiz${p[2] > 1 ? "zes" : ""})</small></span>
+     <b class="${pctClass(p[1])}">${p[1]}%</b></li>`).join("") || `<li class="muted">No attempts yet</li>`;
+}
+
+if (!localStorage.getItem("admin_token")) location.href = "login.html";
+else loadAll();
+</script>
+</body>
+</html>

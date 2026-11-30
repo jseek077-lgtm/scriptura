@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About — SCRIPTURA</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* Page-scoped styles: only affect elements inside .about */
+  .about {
+    --ab-navy: #14284b;
+    --ab-navy-2: #1d3a6b;
+    --ab-teal: var(--teal-dark, #1f7a74);
+    --ab-teal-bright: #5cc4b8;
+    --ab-teal-soft: #e6f4f2;
+    --ab-ink: #1d2433;
+    --ab-muted: #5b6577;
+    --ab-line: #dbe3ea;
+    --ab-surface: #ffffff;
+    --ab-shadow: 0 6px 24px rgba(20, 40, 75, .08);
+    max-width: 62rem;
+    margin-inline: auto;
+    color: var(--ab-ink);
+  }
+  .about * { box-sizing: border-box; }
+  .about section { margin-bottom: 2.2rem; }
+  .about h2 { font-size: 1.25rem; color: var(--ab-navy); margin: 0 0 .8rem; }
+  .about .eyebrow {
+    display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ab-teal); margin-bottom: .4rem;
+  }
+
+  /* ---------- Scroll progress ---------- */
+  .ab-progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0;
+    background: linear-gradient(90deg, var(--ab-teal), var(--ab-teal-bright));
+    z-index: 999; transition: width .1s linear;
+  }
+
+  /* ---------- Hero ---------- */
+  .about-hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--ab-navy) 0%, var(--ab-navy-2) 55%, #1b6f6a 100%);
+    color: #fff; border-radius: 20px;
+    padding: clamp(1.8rem, 5vw, 3.2rem);
+    margin-bottom: 2.2rem;
+    box-shadow: 0 14px 40px rgba(20, 40, 75, .25);
+  }
+  .about-hero::before, .about-hero::after {
+    content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(92,196,184,.35), transparent 70%);
+  }
+  .about-hero::before { width: 22rem; height: 22rem; right: -6rem; top: -8rem; }
+  .about-hero::after  { width: 16rem; height: 16rem; left: -5rem; bottom: -9rem; opacity: .6; }
+  .about-hero > * { position: relative; z-index: 1; }
+  .about-hero h1 {
+    font-size: clamp(2.1rem, 6vw, 3.3rem); line-height: 1.05; margin: 0;
+    letter-spacing: -0.02em; color: #fff;
+  }
+  .about-hero h1 span { color: var(--ab-teal-bright); }
+  .about-hero .tagline {
+    margin: .8rem 0 0; font-size: 1.15rem; font-style: italic; color: #bfeee8;
+  }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.5rem; }
+  .ab-btn {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .7rem 1.2rem; border-radius: 999px; font-weight: 600; font-size: .95rem;
+    text-decoration: none; cursor: pointer; border: 2px solid transparent;
+    transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .ab-btn:hover { transform: translateY(-2px); }
+  .ab-btn.primary { background: var(--ab-teal-bright); color: #0c2b3a; }
+  .ab-btn.primary:hover { box-shadow: 0 8px 20px rgba(92,196,184,.4); }
+  .ab-btn.ghost { border-color: rgba(255,255,255,.5); color: #fff; background: transparent; }
+  .ab-btn.ghost:hover { background: rgba(255,255,255,.12); }
+
+  /* ---------- Stats ---------- */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+    margin-top: 2rem;
+  }
+  .stat {
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px; padding: 1rem .8rem; text-align: center;
+    backdrop-filter: blur(4px);
+  }
+  .stat .num { font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 800; line-height: 1; color: #fff; }
+  .stat .lbl { font-size: .8rem; margin-top: .4rem; color: #c8dbe8; }
+
+  /* ---------- Lead ---------- */
+  .about-lead {
+    background: var(--ab-teal-soft); border-left: 5px solid var(--ab-teal);
+    border-radius: 0 14px 14px 0; padding: 1.5rem 1.7rem;
+  }
+  .about-lead p { line-height: 1.75; max-width: 70ch; margin: 0; }
+
+  /* ---------- Tabs ---------- */
+  .tabs-card {
+    background: var(--ab-surface); border: 1px solid var(--ab-line);
+    border-radius: 16px; box-shadow: var(--ab-shadow); overflow: hidden;
+  }
+  .tab-list { display: flex; background: #f4f8fa; border-bottom: 1px solid var(--ab-line); }
+  .tab-btn {
+    flex: 1; padding: 1rem; border: 0; background: transparent; cursor: pointer;
+    font: inherit; font-weight: 600; color: var(--ab-muted);
+    border-bottom: 3px solid transparent; transition: all .2s ease;
+  }
+  .tab-btn:hover { color: var(--ab-navy); background: #eaf2f5; }
+  .tab-btn[aria-selected="true"] { color: var(--ab-navy); background: #fff; border-bottom-color: var(--ab-teal); }
+  .tab-panel { padding: 1.5rem 1.6rem; display: none; animation: abFade .35s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes abFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .about-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .7rem; }
+  .about-list li {
+    position: relative; padding: .7rem .9rem .7rem 2.8rem; line-height: 1.5;
+    background: #f8fbfc; border: 1px solid var(--ab-line); border-radius: 10px;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .about-list li:hover { transform: translateX(4px); border-color: var(--ab-teal); background: var(--ab-teal-soft); }
+  .about-list li::before {
+    content: "✓"; position: absolute; left: .8rem; top: 50%; transform: translateY(-50%);
+    width: 1.35rem; height: 1.35rem; display: grid; place-items: center;
+    border-radius: 50%; background: var(--ab-teal); color: #fff; font-size: .75rem; font-weight: 700;
+  }
+
+  /* ---------- Journey stepper ---------- */
+  .journey {
+    background: var(--ab-surface); border: 1px solid var(--ab-line);
+    border-radius: 16px; padding: 1.6rem; box-shadow: var(--ab-shadow);
+  }
+  .steps { display: flex; justify-content: space-between; position: relative; margin-bottom: 1.4rem; }
+  .steps::before {
+    content: ""; position: absolute; top: 1.35rem; left: 8%; right: 8%; height: 3px;
+    background: var(--ab-line); z-index: 0;
+  }
+  .steps-fill {
+    position: absolute; top: 1.35rem; left: 8%; height: 3px; width: 0;
+    background: var(--ab-teal); z-index: 0; transition: width .4s ease;
+  }
+  .step {
+    position: relative; z-index: 1; flex: 1; background: none; border: 0; cursor: pointer;
+    font: inherit; color: var(--ab-muted); text-align: center; padding: 0;
+  }
+  .step .dot {
+    width: 2.7rem; height: 2.7rem; margin: 0 auto .5rem; display: grid; place-items: center;
+    border-radius: 50%; background: #fff; border: 3px solid var(--ab-line);
+    font-size: 1.15rem; transition: all .25s ease;
+  }
+  .step span.t { font-size: .85rem; font-weight: 600; }
+  .step:hover .dot { border-color: var(--ab-teal-bright); }
+  .step.done .dot { border-color: var(--ab-teal); background: var(--ab-teal-soft); }
+  .step.active .dot { border-color: var(--ab-teal); background: var(--ab-teal); transform: scale(1.12); box-shadow: 0 6px 16px rgba(31,122,116,.35); }
+  .step.active { color: var(--ab-navy); }
+  .step-detail {
+    background: var(--ab-teal-soft); border-radius: 12px; padding: 1.1rem 1.3rem; min-height: 5.5rem;
+    animation: abFade .35s ease;
+  }
+  .step-detail h3 { margin: 0 0 .3rem; font-size: 1.05rem; color: var(--ab-navy); }
+  .step-detail p { margin: 0; line-height: 1.65; }
+  .step-nav { display: flex; justify-content: space-between; margin-top: 1rem; }
+  .step-nav button {
+    padding: .5rem 1.1rem; border-radius: 999px; border: 1px solid var(--ab-line);
+    background: #fff; cursor: pointer; font: inherit; font-weight: 600; color: var(--ab-navy);
+    transition: all .15s ease;
+  }
+  .step-nav button:hover:not(:disabled) { background: var(--ab-navy); color: #fff; }
+  .step-nav button:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* ---------- Audience cards ---------- */
+  .audience { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .aud-card {
+    background: var(--ab-surface); border: 1px solid var(--ab-line); border-radius: 14px;
+    padding: 1.2rem 1rem; text-align: center; cursor: pointer; font: inherit; color: inherit;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .aud-card:hover, .aud-card:focus-visible { transform: translateY(-4px); box-shadow: var(--ab-shadow); border-color: var(--ab-teal); outline: none; }
+  .aud-card .ic { font-size: 2rem; display: block; margin-bottom: .4rem; }
+  .aud-card h3 { margin: 0; font-size: 1rem; color: var(--ab-navy); }
+  .aud-card p {
+    margin: 0; font-size: .88rem; line-height: 1.5; color: var(--ab-muted);
+    max-height: 0; overflow: hidden; opacity: 0; transition: max-height .3s ease, opacity .3s ease, margin .3s ease;
+  }
+  .aud-card[aria-expanded="true"] { border-color: var(--ab-teal); background: var(--ab-teal-soft); }
+  .aud-card[aria-expanded="true"] p { max-height: 8rem; opacity: 1; margin-top: .6rem; }
+  .aud-hint { font-size: .85rem; color: var(--ab-muted); margin-top: .8rem; text-align: center; }
+
+  /* ---------- FAQ ---------- */
+  .faq { display: grid; gap: .7rem; }
+  .faq details {
+    background: var(--ab-surface); border: 1px solid var(--ab-line); border-radius: 12px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .faq details[open] { border-color: var(--ab-teal); box-shadow: var(--ab-shadow); }
+  .faq summary {
+    cursor: pointer; padding: 1rem 1.2rem; font-weight: 600; color: var(--ab-navy);
+    list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: "+"; font-size: 1.4rem; color: var(--ab-teal); transition: transform .25s ease; flex-shrink: 0;
+  }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq .ans { padding: 0 1.2rem 1.1rem; line-height: 1.7; color: var(--ab-ink); }
+
+  /* ---------- Important note ---------- */
+  .about-note {
+    background: linear-gradient(160deg, var(--ab-navy), #0f1f3a);
+    color: #f1f5f9; border-radius: 18px; padding: 2rem 2rem 1.8rem;
+    box-shadow: 0 14px 40px rgba(20,40,75,.25);
+  }
+  .about-note h2 { color: #fff; }
+  .about-note p { line-height: 1.7; max-width: 70ch; }
+  .about-note b { color: #9fe0d8; }
+  .verse {
+    margin: 1.4rem 0 0; padding: .4rem 0 .4rem 1.1rem; border-left: 3px solid var(--ab-teal-bright);
+    font-family: Georgia, "Times New Roman", serif; font-size: 1.1rem; font-style: italic;
+    line-height: 1.7; color: #dff4f1; transition: opacity .25s ease;
+  }
+  .verse.fade { opacity: 0; }
+  .verse cite { display: block; margin-top: .5rem; font-size: .9rem; font-style: normal; color: #9fb4c9; }
+  .verse-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+  .verse-actions button {
+    padding: .5rem 1rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; transition: background .15s ease;
+  }
+  .verse-actions button:hover { background: rgba(255,255,255,.14); }
+
+  /* ---------- CTA + back to top ---------- */
+  .about-cta {
+    text-align: center; padding: 2rem 1rem; background: var(--ab-teal-soft);
+    border-radius: 18px; border: 1px solid #cfe7e3;
+  }
+  .about-cta h2 { margin-bottom: .4rem; }
+  .about-cta p { color: var(--ab-muted); margin: 0 0 1.1rem; }
+  .about-cta .ab-btn.primary { background: var(--ab-teal); color: #fff; }
+  .about-cta .ab-btn.ghost { border-color: var(--ab-teal); color: var(--ab-teal); }
+  .about-cta .ab-btn.ghost:hover { background: #fff; }
+  .to-top {
+    position: fixed; right: 1.2rem; bottom: 1.2rem; width: 2.8rem; height: 2.8rem; border-radius: 50%;
+    border: 0; background: var(--ab-navy); color: #fff; font-size: 1.2rem; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .2s ease;
+  }
+  .to-top.show { opacity: 1; pointer-events: auto; }
+  .to-top:hover { transform: translateY(-3px); }
+
+  /* ---------- Scroll reveal ---------- */
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  .about :focus-visible { outline: 3px solid var(--ab-teal-bright); outline-offset: 2px; }
+
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .audience { grid-template-columns: repeat(2, 1fr); }
+    .about-lead { padding: 1.1rem 1.2rem; }
+    .about-note { padding: 1.5rem 1.3rem; }
+    .step span.t { font-size: .72rem; }
+    .step .dot { width: 2.3rem; height: 2.3rem; }
+    .steps::before, .steps-fill { top: 1.15rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .about *, .reveal { transition: none !important; animation: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="ab-progress" id="abProgress"></div>
+<nav class="nav"><div class="nav-inner">
+  <a href="index.html" class="logo"> SCRIPTURA</a>
+  <button class="burger" aria-label="Menu">☰</button>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li><li><a href="learn.html">Learn</a></li>
+    <li><a href="quiz.html">Quiz</a></li><li><a href="leaderboard.html">Leaderboard</a></li>
+    <li><a href="progress.html">Progress</a></li><li><a href="instructions.html">Instructions</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+</div></nav>
+
+<main class="container about">
+
+  <!-- Hero -->
+  <header class="about-hero">
+    <span class="eyebrow" style="color:#9fe0d8">About the project</span>
+    <h1>About <span>SCRIPTURA</span></h1>
+    <p class="tagline">Grow in the Word. Test What You Know.</p>
+    <div class="hero-cta">
+      <a class="ab-btn primary" href="learn.html"> Start learning</a>
+      <a class="ab-btn ghost" href="quiz.html"> Take a quiz</a>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><div class="num" data-count="31">0</div><div class="lbl">Bible topics</div></div>
+      <div class="stat"><div class="num" data-count="5">0</div><div class="lbl">Categories</div></div>
+      <div class="stat"><div class="num" data-count="30">0</div><div class="lbl">Quiz questions</div></div>
+      <div class="stat"><div class="num" data-count="3">0</div><div class="lbl">Difficulty levels</div></div>
+    </div>
+  </header>
+
+  <!-- Purpose -->
+  <section class="about-lead reveal">
+    <span class="eyebrow">Project Purpose</span>
+    <p>SCRIPTURA is an interactive web application designed to help users grow in biblical knowledge through organised learning materials, interactive multiple-choice quizzes, instant feedback, automatic scoring and progress tracking. It is built as a final-year Diploma in Business Information Technology project.</p>
+  </section>
+
+  <!-- Objectives / Features tabs -->
+  <section class="reveal">
+    <h2>What SCRIPTURA is all about</h2>
+    <div class="tabs-card">
+      <div class="tab-list" role="tablist" aria-label="Objectives and features">
+        <button class="tab-btn" role="tab" id="tab-obj" aria-controls="panel-obj" aria-selected="true"> Objectives</button>
+        <button class="tab-btn" role="tab" id="tab-feat" aria-controls="panel-feat" aria-selected="false" tabindex="-1">✨ Main Features</button>
+      </div>
+      <div class="tab-panel active" role="tabpanel" id="panel-obj" aria-labelledby="tab-obj">
+        <ul class="about-list">
+          <li>Present Bible topics in five organised categories</li>
+          <li>Provide biblically accurate learning content with references (NIV)</li>
+          <li>Deliver an engaging quiz engine with three difficulty levels</li>
+          <li>Record scores and display a leaderboard</li>
+          <li>Track each learner's progress over time</li>
+        </ul>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="panel-feat" aria-labelledby="tab-feat" hidden>
+        <ul class="about-list">
+          <li>31 Bible topics across 5 categories, with live search</li>
+          <li>30-question bank with explanations and references</li>
+          <li>Quiz engine with difficulty levels and review mode</li>
+          <li>Results dashboard with animated score ring</li>
+          <li>Top-10 leaderboard</li>
+          <li>Progress dashboard with completion bars</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Journey stepper -->
+  <section class="reveal">
+    <h2>How it works</h2>
+    <div class="journey">
+      <div class="steps" id="steps" role="tablist" aria-label="Learning journey">
+        <div class="steps-fill" id="stepsFill"></div>
+        <button class="step active" data-i="0"><div class="dot"></div><span class="t">Learn</span></button>
+        <button class="step" data-i="1"><div class="dot"></div><span class="t">Quiz</span></button>
+        <button class="step" data-i="2"><div class="dot"></div><span class="t">Review</span></button>
+        <button class="step" data-i="3"><div class="dot"></div><span class="t">Track</span></button>
+      </div>
+      <div class="step-detail" id="stepDetail" aria-live="polite"></div>
+      <div class="step-nav">
+        <button id="stepPrev">← Previous</button>
+        <button id="stepNext">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Intended users -->
+  <section class="reveal">
+    <h2>Intended Users</h2>
+    <div class="audience" id="audience">
+      <button class="aud-card" aria-expanded="false"><span class="ic"></span><h3>Bible study groups</h3><p>Use the quizzes together to spark discussion and test what the group has studied.</p></button>
+      <button class="aud-card" aria-expanded="false"><span class="ic"></span><h3>Sunday school classes</h3><p>Pick a topic, teach it, then check understanding with an instant quiz.</p></button>
+      <button class="aud-card" aria-expanded="false"><span class="ic"></span><h3>Students</h3><p>A structured way to revise Scripture, with explanations and references for each answer.</p></button>
+      <button class="aud-card" aria-expanded="false"><span class="ic"></span><h3>Individual believers</h3><p>Learn at your own pace and watch your progress grow over time.</p></button>
+    </div>
+    <p class="aud-hint">Tap a card to learn more. A structured, self-paced way to learn and test your knowledge of Scripture.</p>
+  </section>
+
+  <!-- FAQ -->
+  <section class="reveal">
+    <h2>Quick questions</h2>
+    <div class="faq">
+      <details>
+        <summary>Is SCRIPTURA free to use?</summary>
+        <div class="ans">SCRIPTURA is a diploma project built for learning and study. You can browse topics, take quizzes and track progress from the main menu.</div>
+      </details>
+      <details>
+        <summary>Which Bible translation is used?</summary>
+        <div class="ans">Learning content and references follow the NIV (New International Version).</div>
+      </details>
+      <details>
+        <summary>How are quizzes scored?</summary>
+        <div class="ans">Quizzes are scored automatically with instant feedback on each answer. Your result appears on a results dashboard, and scores can appear on the leaderboard.</div>
+      </details>
+      <details>
+        <summary>Can I choose how hard the quiz is?</summary>
+        <div class="ans">Yes. The quiz engine offers three difficulty levels, and review mode lets you go back over your answers with explanations.</div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Important note -->
+  <section class="about-note reveal">
+    <h2> Important Note</h2>
+    <p>SCRIPTURA is an educational study aid. It supports personal Bible study but <b>does not replace</b> the Bible itself, sound church teaching, or personal prayerful interpretation of Scripture. Always verify your learning in the Word of God.</p>
+    <blockquote class="verse" id="verse" style="margin-left:0">
+      <span id="verseText">“Do your best to present yourself to God as one approved… who correctly handles the word of truth.”</span>
+      <cite id="verseRef">2 Timothy 2:15 (NIV)</cite>
+    </blockquote>
+    <div class="verse-actions">
+      <button id="verseNext"> Another verse</button>
+      <button id="verseCopy"> Copy verse</button>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="about-cta reveal">
+    <h2>Ready to begin?</h2>
+    <p>Pick a topic, then put your knowledge to the test.</p>
+    <a class="ab-btn primary" href="learn.html">Browse topics</a>
+    <a class="ab-btn ghost" href="instructions.html">Read instructions</a>
+  </section>
+</main>
+
+<button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+<footer>SCRIPTURA — Grow in the Word. Test What You Know.</footer>
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- Scroll progress + back to top ---- */
+  var bar = document.getElementById('abProgress'), top = document.getElementById('toTop');
+  function onScroll() {
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    top.classList.toggle('show', h.scrollTop > 500);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+
+  /* ---- Scroll reveal ---- */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    reveals.forEach(function (r) { io.observe(r); });
+  } else { reveals.forEach(function (r) { r.classList.add('in'); }); }
+
+  /* ---- Animated counters ---- */
+  function countUp(el) {
+    var target = +el.dataset.count;
+    if (reduce) { el.textContent = target; return; }
+    var start = null, dur = 1200;
+    function tick(t) {
+      if (start === null) start = t;
+      var p = Math.min((t - start) / dur, 1), eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  var nums = document.querySelectorAll('.stat .num');
+  if ('IntersectionObserver' in window) {
+    var co = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { countUp(e.target); co.unobserve(e.target); } });
+    }, { threshold: 0.5 });
+    nums.forEach(function (n) { co.observe(n); });
+  } else { nums.forEach(countUp); }
+
+  /* ---- Tabs (keyboard accessible) ---- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+  function selectTab(t) {
+    tabs.forEach(function (b) {
+      var on = b === t, p = document.getElementById(b.getAttribute('aria-controls'));
+      b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+      p.classList.toggle('active', on); p.hidden = !on;
+    });
+    t.focus();
+  }
+  tabs.forEach(function (b, i) {
+    b.addEventListener('click', function () { selectTab(b); });
+    b.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') selectTab(tabs[(i + 1) % tabs.length]);
+      if (e.key === 'ArrowLeft') selectTab(tabs[(i - 1 + tabs.length) % tabs.length]);
+    });
+  });
+
+  /* ---- Journey stepper ---- */
+  var steps = [
+    { t: '1 · Learn', d: 'Browse 31 Bible topics across five categories. Use the live search to jump straight to what you want to study, with NIV references on each topic.' },
+    { t: '2 · Quiz', d: 'Choose a difficulty level and answer multiple-choice questions. You get instant feedback and automatic scoring as you go.' },
+    { t: '3 · Review', d: 'Go back through your answers in review mode. Every question has an explanation and a Scripture reference so you can learn from mistakes.' },
+    { t: '4 · Track', d: 'See your score on the results dashboard, climb the Top-10 leaderboard and watch your completion bars fill on the progress page.' }
+  ];
+  var cur = 0, stepEls = document.querySelectorAll('.step'),
+      detail = document.getElementById('stepDetail'), fill = document.getElementById('stepsFill'),
+      prev = document.getElementById('stepPrev'), next = document.getElementById('stepNext');
+  function showStep(i) {
+    cur = i;
+    stepEls.forEach(function (s, k) {
+      s.classList.toggle('active', k === i); s.classList.toggle('done', k < i);
+    });
+    detail.innerHTML = '';
+    var h = document.createElement('h3'); h.textContent = steps[i].t;
+    var p = document.createElement('p'); p.textContent = steps[i].d;
+    detail.appendChild(h); detail.appendChild(p);
+    fill.style.width = (84 * i / (steps.length - 1)) + '%';
+    prev.disabled = i === 0; next.disabled = i === steps.length - 1;
+  }
+  stepEls.forEach(function (s) { s.addEventListener('click', function () { showStep(+s.dataset.i); }); });
+  prev.addEventListener('click', function () { if (cur > 0) showStep(cur - 1); });
+  next.addEventListener('click', function () { if (cur < steps.length - 1) showStep(cur + 1); });
+  showStep(0);
+
+  /* ---- Audience cards (one open at a time) ---- */
+  var cards = document.querySelectorAll('.aud-card');
+  cards.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var open = c.getAttribute('aria-expanded') === 'true';
+      cards.forEach(function (o) { o.setAttribute('aria-expanded', 'false'); });
+      c.setAttribute('aria-expanded', open ? 'false' : 'true');
+    });
+  });
+
+  /* ---- FAQ: keep only one open ---- */
+  var dets = document.querySelectorAll('.faq details');
+  dets.forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (d.open) dets.forEach(function (o) { if (o !== d) o.open = false; });
+    });
+  });
+
+  /* ---- Verse rotator + copy ---- */
+  var verses = [
+    { t: '“Do your best to present yourself to God as one approved… who correctly handles the word of truth.”', r: '2 Timothy 2:15 (NIV)' },
+    { t: '“Your word is a lamp for my feet, a light on my path.”', r: 'Psalm 119:105 (NIV)' },
+    { t: '“All Scripture is God-breathed and is useful for teaching, rebuking, correcting and training in righteousness.”', r: '2 Timothy 3:16 (NIV)' }
+  ];
+  var vi = 0, vBox = document.getElementById('verse'),
+      vText = document.getElementById('verseText'), vRef = document.getElementById('verseRef'),
+      copyBtn = document.getElementById('verseCopy');
+  document.getElementById('verseNext').addEventListener('click', function () {
+    vi = (vi + 1) % verses.length;
+    vBox.classList.add('fade');
+    setTimeout(function () {
+      vText.textContent = verses[vi].t; vRef.textContent = verses[vi].r;
+      vBox.classList.remove('fade');
+    }, reduce ? 0 : 250);
+  });
+  copyBtn.addEventListener('click', function () {
+    var txt = vText.textContent + ' — ' + vRef.textContent;
+    function done(ok) {
+      copyBtn.textContent = ok ? ' Copied!' : ' Copy failed';
+      setTimeout(function () { copyBtn.textContent = ' Copy verse'; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
+    } else { done(false); }
+  });
+})();
+</script>
+</body>
+</html>

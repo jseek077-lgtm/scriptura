@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instructions — SCRIPTURA</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+:root{--px-gold:#d4af37;--px-navy:#14284b;--px-sky:#eaf3fb;--px-peach:#fff4e6;--px-teal:#1f7a74;--px-ink:#1d2433;--px-muted:#5b6577;--px-line:#e3e8ef;--px-shadow:0 8px 28px rgba(20,40,75,.10)}
+
+/* ---------- same extras as the home page ---------- */
+.px-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:999;background:linear-gradient(90deg,var(--px-gold),#f6e27a);transition:width .1s linear}
+.px-toast{position:fixed;left:50%;bottom:1.6rem;transform:translate(-50%,20px);opacity:0;background:var(--px-navy);color:#fff;padding:.7rem 1.2rem;border-radius:999px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;transition:all .3s ease;z-index:1000;max-width:90vw;text-align:center}
+.px-toast.show{opacity:1;transform:translate(-50%,0)}
+.px-top{position:fixed;right:1.2rem;bottom:1.2rem;width:2.8rem;height:2.8rem;border-radius:50%;border:0;background:var(--px-navy);color:#fff;font-size:1.2rem;cursor:pointer;z-index:998;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .2s ease;padding:0}
+.px-top.show{opacity:1;pointer-events:auto}
+.px-top:hover{transform:translateY(-3px)}
+.hero{position:relative;overflow:hidden;padding:3.2rem 1.2rem 4.8rem}
+.hero>*{position:relative;z-index:2}
+.hero h1{font-size:clamp(2.1rem,6.5vw,3.6rem)}
+.px-glow{position:absolute!important;inset:0;z-index:1!important;pointer-events:none;overflow:hidden}
+.px-glow::before{content:"";position:absolute;left:50%;top:-30%;width:46rem;height:46rem;transform:translateX(-50%);background:radial-gradient(circle,rgba(255,236,170,.38),rgba(255,236,170,0) 65%);animation:pxPulse 7s ease-in-out infinite}
+.px-glow span{position:absolute;bottom:-2rem;opacity:0;animation:pxFloat linear infinite}
+@keyframes pxPulse{0%,100%{opacity:.65;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.08)}}
+@keyframes pxFloat{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.75}100%{transform:translateY(-26rem) translateX(2rem);opacity:0}}
+.px-greet{display:inline-block;margin:0 0 .7rem;padding:.35rem 1rem;border-radius:999px;font-size:.92rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff7d6;letter-spacing:.02em}
+.px-reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.px-reveal.in{opacity:1;transform:none}
+.px-title{font-size:1.5rem;color:var(--px-navy);margin:2.4rem 0 .3rem;display:flex;align-items:center;gap:.6rem}
+.px-intro{color:var(--px-muted);margin:0 0 1.1rem;max-width:62ch}
+.px-chip-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:999px;border:1px solid var(--px-line);background:#fff;color:var(--px-navy);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .15s ease}
+.px-chip-btn:hover{border-color:var(--px-gold);transform:translateY(-1px)}
+.px-chip-btn[aria-pressed=true]{background:var(--px-navy);border-color:var(--px-navy);color:#fff}
+.petal{position:fixed;top:-20px;width:10px;height:14px;border-radius:70% 0 70% 0;opacity:.85;pointer-events:none;z-index:60;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(540deg);opacity:0}}
+@keyframes pxIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pxBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes sway{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* ---------- quick start ---------- */
+.qs{margin-top:-2.8rem;position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(max-width:700px){.qs{grid-template-columns:1fr}}
+.qs a{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--border);border-top:3px solid var(--px-gold);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease}
+.qs a:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(20,40,75,.18)}
+.qs .num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#13233f,#1b3257);color:#f3dd9a;font-family:Cinzel,Georgia,serif;font-weight:700;margin-bottom:.5rem}
+.qs h3{font-size:1.1rem;margin-bottom:.2rem}
+.qs p{color:var(--muted);font-size:.92rem}
+
+/* ---------- your reading progress ---------- */
+.guide{margin-top:1.4rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:radial-gradient(circle at 25% 15%,#27508f,var(--px-navy) 62%,#0e1c36);color:#fff;border-radius:20px;padding:1.1rem 1.4rem;box-shadow:0 14px 40px rgba(20,40,75,.25)}
+.guide .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;background:radial-gradient(circle at 35% 30%,#fff6cf,var(--px-gold) 75%);box-shadow:0 0 30px rgba(255,226,130,.45);animation:pxBob 3.4s ease-in-out infinite;flex:none}
+.guide .tx{flex:1;min-width:200px}
+.guide b{font-family:Marcellus,Georgia,serif;font-size:1.1rem}
+.guide .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:.5rem}
+.guide .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#fff1b8,var(--px-gold));transition:width .8s ease}
+.guide .px-chip-btn{background:var(--px-gold);border-color:var(--px-gold);color:#2a2100}
+.guide .px-chip-btn:hover{background:#fff;color:var(--px-navy)}
+
+/* ---------- search and filters ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1.4rem 0 1rem}
+.filters .searchbar{flex:1;min-width:220px;max-width:none;margin:0!important;position:relative}
+.filters .searchbar input{width:100%;padding-left:2.4rem}
+.filters .searchbar::before{content:"🔎";position:absolute;left:.8rem;top:50%;transform:translateY(-50%);font-size:.95rem;opacity:.7;z-index:1}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap}
+
+/* ---------- instruction cards ---------- */
+.steps .card{position:relative;border-top:3px solid var(--px-gold);animation:pxIn .5s ease both;display:flex;flex-direction:column}
+.steps .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(20,40,75,.16)}
+.steps .card.done{background:linear-gradient(160deg,#fff,#fffbea);border-color:#ecd98d}
+.steps .card h3{display:flex;gap:.6rem;align-items:center}
+.steps .card h3 .n{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#13233f,#1b3257);color:#f3dd9a;font-size:.95rem}
+.steps .card.done h3 .n{background:linear-gradient(135deg,#15803d,#22a35a);color:#fff}
+.steps .card p{flex:1;margin-top:.5rem}
+.got{align-self:flex-start;margin-top:.8rem}
+.got.on{background:#e6f6ea;border-color:#8fd3a1;color:#15803d}
+.tag{position:absolute;top:.8rem;right:.9rem;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--px-muted)}
+.nomatch{display:none;text-align:center;color:var(--px-muted);padding:1.4rem;background:var(--px-sky);border:1px dashed #bdd3e8;border-radius:14px;margin-top:1rem}
+mark{background:rgba(212,175,55,.35);color:inherit;border-radius:3px;padding:0 .1rem}
+
+/* ---------- try it: practice question ---------- */
+.try{border-top:3px solid var(--px-gold)}
+.try:hover{transform:none}
+.try .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;margin-bottom:.6rem}
+.try h3{font-size:1.3rem;margin-bottom:1rem}
+.try .option{animation:pxIn .5s ease both;animation-delay:calc(var(--i) * 70ms)}
+.try .option:hover{transform:translateX(5px)}
+.try .option.correct .option-letter{background:var(--green)}
+.try .option.wrong{animation:sway .5s ease}
+.try .option.wrong .option-letter{background:var(--red)}
+.try.locked .option{cursor:default}
+.try.locked .option:hover{transform:none;border-color:var(--border)}
+.try.locked .option.correct:hover{border-color:var(--green)}
+.try.locked .option.wrong:hover{border-color:var(--red)}
+.try.locked .option:not(.correct):not(.wrong){opacity:.6}
+.try .explain{animation:pxIn .5s ease}
+.try .again{margin-top:.8rem}
+
+/* ---------- keyboard shortcuts ---------- */
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.9rem}
+.key{background:#fff;border:1px solid var(--px-line);border-radius:14px;padding:1rem;text-align:center}
+.key kbd{display:inline-block;min-width:2.2rem;padding:.25rem .55rem;margin:.1rem;border-radius:8px;border:1px solid #cfd6e0;border-bottom-width:3px;background:#f7f9fc;font:700 .95rem Inter,sans-serif;color:var(--px-navy)}
+.key p{color:var(--px-muted);font-size:.9rem;margin-top:.5rem}
+
+/* ---------- FAQ ---------- */
+.faq{display:grid;gap:.6rem}
+.faq details{background:#fff;border:1px solid var(--px-line);border-radius:14px;padding:.2rem 1.1rem;transition:box-shadow .2s ease}
+.faq details[open]{box-shadow:var(--px-shadow);border-color:#e8d9a8}
+.faq summary{cursor:pointer;font-weight:600;color:var(--px-navy);padding:.8rem 0;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--px-gold);font-size:1.4rem;line-height:1;transition:transform .25s ease}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{padding:0 0 1rem;color:var(--px-muted)}
+
+/* ---------- blessing / cta ---------- */
+.joy{text-align:center;border-radius:22px;padding:2.2rem 1.4rem;border:1px solid #f1e3b4;background:linear-gradient(180deg,#fffdf3,#fff4d0)}
+.joy .dove{font-size:2.1rem;display:inline-block;animation:pxBob 3.2s ease-in-out infinite}
+.joy blockquote{margin:.7rem auto 1rem;max-width:36rem;font-family:Marcellus,Georgia,serif;font-size:1.25rem;line-height:1.8;color:var(--px-navy)}
+.joy cite{display:block;font-size:.9rem;font-style:normal;color:var(--px-teal);font-weight:700;margin-top:.3rem}
+.cta{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-top:1.6rem}
+.px-main :focus-visible,.hero :focus-visible{outline:3px solid rgba(212,175,55,.7);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .px-glow span,.petal{display:none}.px-reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="px-progress" id="pxProgress"></div>
+<nav class="nav"><div class="nav-inner">
+  <a href="index.html" class="logo">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 6v6M9 9h6" stroke-width="1.4"/></svg>
+    <span class="logo-text">SCRIPTURA</span></a>
+  <button class="burger" aria-label="Menu">☰</button>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="learn.html">Learn</a></li>
+    <li><a href="quiz.html">Quiz</a></li>
+    <li><a href="leaderboard.html">Leaderboard</a></li>
+    <li><a href="progress.html">Progress</a></li>
+    <li><a href="instructions.html" class="active">Instructions</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+</div></nav>
+
+<header class="hero">
+  <div class="px-glow" id="pxGlow" aria-hidden="true"></div>
+  <p class="px-greet" id="pxGreet"> Peace be with you</p>
+  <h1> How to Use SCRIPTURA</h1>
+  <p class="tagline"><span>✦</span> Grow in the Word. Test What You Know. <span>✦</span></p>
+  <p>A gentle guide to learning, quizzing and tracking your growth. Nine short steps, and you are ready.</p>
+  <div class="hero-actions">
+    <a href="learn.html"><button class="btn-accent"> Start Learning</button></a>
+    <a href="#practice"><button class="btn-ghost"> Try a Practice Question</button></a>
+  </div>
+</header>
+
+<main class="container px-main">
+
+  <section class="qs px-reveal" aria-label="Quick start">
+    <a href="learn.html"><span class="num">1</span><h3>Learn</h3><p>Pick a topic and read the lesson.</p></a>
+    <a href="quiz.html"><span class="num">2</span><h3>Quiz</h3><p>Test what you know, at your own pace.</p></a>
+    <a href="progress.html"><span class="num">3</span><h3>Grow</h3><p>Watch your progress and level rise.</p></a>
+  </section>
+
+  <section class="guide px-reveal" aria-live="polite">
+    <div class="ic" aria-hidden="true"></div>
+    <div class="tx">
+      <b id="gTxt">Mark each step “Got it” as you read.</b>
+      <div class="bar"><i id="gBar"></i></div>
+    </div>
+    <button class="px-chip-btn" id="gReset">↺ Start over</button>
+  </section>
+
+  <div class="filters">
+    <div class="searchbar"><input id="stSearch" type="text" placeholder="Search the instructions…" aria-label="Search the instructions"></div>
+    <div class="chips" id="stChips">
+      <button class="px-chip-btn" data-g="" aria-pressed="true">All</button>
+      <button class="px-chip-btn" data-g="Getting around" aria-pressed="false"> Getting around</button>
+      <button class="px-chip-btn" data-g="Learning" aria-pressed="false"> Learning</button>
+      <button class="px-chip-btn" data-g="Quizzing" aria-pressed="false"> Quizzing</button>
+      <button class="px-chip-btn" data-g="Tracking" aria-pressed="false"> Tracking</button>
+    </div>
+  </div>
+
+  <div class="grid grid-2 steps" id="steps">
+    <div class="card" data-id="1" data-g="Getting around"><span class="tag">Getting around</span><h3><span class="n">1</span>Navigating SCRIPTURA</h3><p>Use the menu at the top (☰ on mobile) to move between <b>Home, Learn, Quiz, Leaderboard, Progress, Instructions</b> and <b>About</b>. All links are fully functional.</p></div>
+    <div class="card" data-id="2" data-g="Learning"><span class="tag">Learning</span><h3><span class="n">2</span>Selecting a Bible Topic</h3><p>Go to <b>Learn</b> and pick one of the five categories — Books, People, Events, Teachings or Places — or browse all topics at once.</p></div>
+    <div class="card" data-id="3" data-g="Learning"><span class="tag">Learning</span><h3><span class="n">3</span>Reading Learning Materials</h3><p>Open any topic card to read its lesson: an overview, key events, themes, main lessons and the Bible reference. Press <b>Mark as Completed</b> when you finish studying it.</p></div>
+    <div class="card" data-id="4" data-g="Learning"><span class="tag">Learning</span><h3><span class="n">4</span>Searching Topics</h3><p>Type in the search box on the Learn page. You can find books, people, events, teachings and places by name or keyword.</p></div>
+    <div class="card" data-id="5" data-g="Quizzing"><span class="tag">Quizzing</span><h3><span class="n">5</span>Starting a Quiz</h3><p>Go to <b>Quiz</b>, choose a topic, a difficulty (Beginner, Intermediate, Advanced) and the number of questions, then press <b>Start Quiz</b>.</p></div>
+    <div class="card" data-id="6" data-g="Quizzing"><span class="tag">Quizzing</span><h3><span class="n">6</span>Answering Questions</h3><p>One question appears at a time with four options (A–D). Click an option to select it — you can only answer once per question. You will immediately see whether you were right, along with an explanation and Scripture reference.</p></div>
+    <div class="card" data-id="7" data-g="Quizzing"><span class="tag">Quizzing</span><h3><span class="n">7</span>Scoring &amp; Results</h3><p>Every question carries equal marks. Your score, percentage, correct/incorrect counts, topic, difficulty and date are shown on the results screen, along with a visual score ring. Use <b>Try Again</b> to retake, or <b>Review Answers</b> to see each question explained.</p></div>
+    <div class="card" data-id="8" data-g="Tracking"><span class="tag">Tracking</span><h3><span class="n">8</span>The Leaderboard</h3><p>The <b>Leaderboard</b> shows the top 10 scores. The top three ranks are highlighted with medals. Sample entries are clearly labelled "(sample)". Your name comes from the display name you entered — you can change it on the Results page.</p></div>
+    <div class="card" data-id="9" data-g="Tracking"><span class="tag">Tracking</span><h3><span class="n">9</span>Tracking Progress</h3><p>The <b>Progress</b> page shows topics completed, quizzes attempted, total correct answers, average and best scores, recent attempts, and completion bars per category.</p></div>
+  </div>
+  <div class="nomatch" id="noMatch">No steps match your search. Try another word. </div>
+
+  <p class="muted" style="margin-top:1.6rem"> Tip: your display name, completed topics and quiz attempts are saved locally and survive page refreshes.</p>
+
+  <section class="px-reveal" id="practice" style="scroll-margin-top:5rem">
+    <h2 class="px-title"> Try it: Practice Question</h2>
+    <p class="px-intro">This is exactly how answering works in the quiz. Click an option, and you can answer only once.</p>
+    <div class="card try" id="try"></div>
+  </section>
+
+  <section class="px-reveal">
+    <h2 class="px-title">⌨️ Quick Keys in the Quiz</h2>
+    <p class="px-intro">Prefer the keyboard? These shortcuts work while a quiz is running.</p>
+    <div class="keys">
+      <div class="key"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><p>Choose answer A to D</p></div>
+      <div class="key"><kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd><p>Or press the letter itself</p></div>
+      <div class="key"><kbd>Enter</kbd><p>Go to the next question</p></div>
+    </div>
+  </section>
+
+  <section class="px-reveal">
+    <h2 class="px-title">💬 Common Questions</h2>
+    <div class="faq">
+      <details><summary>Can I change an answer after I choose it?</summary><p>No. You can only answer once per question, so take a moment to think first. You will see the explanation straight away, and <b>Review Answers</b> at the end shows every question again.</p></details>
+      <details><summary>Where is my progress saved?</summary><p>Your display name, completed topics and quiz attempts are saved locally and survive page refreshes. Leaderboard records are kept in a local SQLite database in this prototype.</p></details>
+      <details><summary>What do the three difficulty levels mean?</summary><p>Choose <b>Beginner</b>, <b>Intermediate</b> or <b>Advanced</b> before you start a quiz. Start gently, then move up as your confidence grows.</p></details>
+      <details><summary>Is there a time limit?</summary><p>No. Questions appear one at a time and you can take as long as you need.</p></details>
+    </div>
+  </section>
+
+  <section class="px-sec px-reveal" style="margin-top:2.6rem">
+    <div class="joy">
+      <span class="dove" aria-hidden="true"></span>
+      <h2 class="px-title" style="justify-content:center;margin-top:.4rem">Ready to Begin?</h2>
+      <blockquote>“Your word is a lamp for my feet, a light on my path.”<cite>Psalm 119:105 (NIV)</cite></blockquote>
+      <div class="cta">
+        <a href="learn.html"><button class="btn-accent"> Start Learning</button></a>
+        <a href="quiz.html"><button class="btn-ghost"> Take a Quiz</button></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="px-top" id="pxTop" aria-label="Back to top">↑</button>
+<div class="px-toast" id="pxToast" role="status" aria-live="polite"></div>
+<footer>SCRIPTURA — Grow in the Word. Test What You Know. · Scripture quotations from the New International Version (NIV)</footer>
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(s) { return document.querySelector(s); }
+  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+
+  /* toast, greeting, doves, scroll bar, reveal */
+  var toastEl = $('#pxToast'), toastT;
+  function note(m) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 2000); }
+  var me = '';
+  try { me = (typeof getPlayer === 'function' ? getPlayer() : '') || ''; } catch (e) {}
+  var hr = new Date().getHours();
+  $('#pxGreet').textContent = ' ' + (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + (me ? ', ' + me : '') + ' — peace be with you';
+  if (!reduce) {
+    var glow = $('#pxGlow'), icons = ['', '✦', '', '✦', '', '✦'];
+    for (var i = 0; i < 12; i++) {
+      var s = document.createElement('span');
+      s.textContent = icons[i % icons.length];
+      s.style.left = (Math.random() * 94) + '%';
+      s.style.fontSize = (0.9 + Math.random() * 1.2) + 'rem';
+      s.style.animationDuration = (9 + Math.random() * 9) + 's';
+      s.style.animationDelay = (Math.random() * 10) + 's';
+      glow.appendChild(s);
+    }
+  }
+  var bar = $('#pxProgress'), topBtn = $('#pxTop');
+  function onScroll() { var h = document.documentElement, m = h.scrollHeight - h.clientHeight; bar.style.width = (m > 0 ? h.scrollTop / m * 100 : 0) + '%'; topBtn.classList.toggle('show', h.scrollTop > 600); }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  var rv = $$('.px-reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.08 });
+    rv.forEach(function (r) { io.observe(r); });
+  } else { rv.forEach(function (r) { r.classList.add('in'); }); }
+
+  function petals() {
+    if (reduce) return;
+    var colors = ['#f3c9a0', '#e9d58a', '#cdd7a6', '#f0b8a8'];
+    for (var i = 0; i < 22; i++) {
+      var p = document.createElement('span'); p.className = 'petal';
+      p.style.left = Math.random() * 100 + 'vw'; p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (5 + Math.random() * 3) + 's'; p.style.animationDelay = (Math.random() * 1.2) + 's';
+      p.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      document.body.appendChild(p); setTimeout(function (el) { el.remove(); }.bind(null, p), 9500);
+    }
+  }
+
+  /* ---- "Got it" checklist, remembered on this device ---- */
+  var KEY = 'scriptura_guide_done';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+  function save(l) { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {} }
+  var done = load(), cards = $$('#steps .card');
+  cards.forEach(function (c) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'px-chip-btn got';
+    b.addEventListener('click', function () { toggle(c.dataset.id, true); });
+    c.appendChild(b); c.dataset.text = c.textContent.toLowerCase();
+    c._orig = c.querySelector('p').innerHTML;
+  });
+  function paint() {
+    cards.forEach(function (c) {
+      var on = done.indexOf(c.dataset.id) > -1, b = c.querySelector('.got');
+      c.classList.toggle('done', on); b.classList.toggle('on', on);
+      b.textContent = on ? '✓ Got it' : 'Mark as read'; b.setAttribute('aria-pressed', on);
+    });
+    var n = done.length, tot = cards.length;
+    $('#gBar').style.width = (n / tot * 100) + '%';
+    $('#gTxt').textContent = n === 0 ? 'Mark each step “Got it” as you read.' : n === tot ? '🎉 You have read every step. You are ready!' : n + ' of ' + tot + ' steps understood. Keep going!';
+  }
+  function toggle(id, fx) {
+    var i = done.indexOf(id);
+    if (i > -1) done.splice(i, 1); else done.push(id);
+    save(done); paint();
+    if (fx && done.indexOf(id) > -1) {
+      if (done.length === cards.length) { petals(); note('🎉 You are ready to begin!'); } else note('✓ Step ' + id + ' understood');
+    }
+  }
+  $('#gReset').addEventListener('click', function () { done = []; save(done); paint(); note('Starting fresh 🌿'); });
+  paint();
+
+  /* ---- search + group filter ---- */
+  var grp = '';
+  function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function apply() {
+    var q = $('#stSearch').value.trim().toLowerCase(), shown = 0;
+    cards.forEach(function (c) {
+      var ok = (!grp || c.dataset.g === grp) && (!q || c.dataset.text.indexOf(q) > -1);
+      c.style.display = ok ? '' : 'none'; if (ok) shown++;
+      var p = c.querySelector('p');
+      p.innerHTML = c._orig;
+      if (ok && q.length > 1) {
+        var re = new RegExp('(' + esc(q) + ')(?![^<]*>)', 'gi'); p.innerHTML = c._orig.replace(re, '<mark>$1</mark>');
+      }
+    });
+    $('#noMatch').style.display = shown ? 'none' : 'block';
+  }
+  $('#stSearch').addEventListener('input', apply);
+  $$('#stChips button').forEach(function (b) {
+    b.addEventListener('click', function () { grp = b.dataset.g; $$('#stChips button').forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); apply(); });
+  });
+
+  /* ---- practice question (same behaviour as the real quiz) ---- */
+  var PQ = { q: 'What did Noah build to survive the great flood?', o: ['A tower', 'An ark', 'A temple', 'A tabernacle'], a: 1,
+             e: 'God told Noah to build an ark. Noah, his family and pairs of animals were kept safe inside it.', r: 'Genesis 6:14-22' };
+  var box = $('#try');
+  function drawTry() {
+    box.className = 'card try'; box.innerHTML = '';
+    var m = document.createElement('div'); m.className = 'meta';
+    var a = document.createElement('span'); a.textContent = 'Practice question';
+    var b = document.createElement('span'); b.className = 'badge'; b.textContent = 'Beginner'; m.append(a, b);
+    var h = document.createElement('h3'); h.textContent = PQ.q; box.append(m, h);
+    var fb = document.createElement('div'); fb.setAttribute('aria-live', 'polite');
+    var locked = false;
+    PQ.o.forEach(function (t, i) {
+      var btn = document.createElement('button'); btn.className = 'option'; btn.type = 'button'; btn.style.setProperty('--i', i);
+      var l = document.createElement('span'); l.className = 'option-letter'; l.textContent = 'ABCD'[i];
+      btn.append(l, document.createTextNode(t));
+      btn.addEventListener('click', function () {
+        if (locked) { note('You can only answer once per question.'); return; }
+        locked = true; box.classList.add('locked');
+        var ok = i === PQ.a, opts = box.querySelectorAll('.option');
+        btn.classList.add(ok ? 'correct' : 'wrong'); opts[PQ.a].classList.add('correct');
+        var ex = document.createElement('div'); ex.className = 'explain';
+        var bb = document.createElement('b'); bb.textContent = ok ? '🌿 That\'s right. Well done!' : ' Not quite, and that\'s okay. The answer is ' + 'ABCD'[PQ.a] + '.';
+        var rf = document.createElement('span'); rf.className = 'ref'; rf.textContent = ' ' + PQ.r;
+        ex.append(bb, document.createElement('br'), document.createTextNode(PQ.e), document.createElement('br'), rf);
+        var again = document.createElement('button'); again.className = 'px-chip-btn again'; again.textContent = '↺ Try again'; again.onclick = drawTry;
+        fb.append(ex, again); if (ok) petals();
+      });
+      box.appendChild(btn);
+    });
+    box.appendChild(fb);
+  }
+  drawTry();
+})();
+</script>
+</body>
+</html>
