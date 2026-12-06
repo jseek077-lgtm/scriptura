@@ -1,95 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SCRIPTURA Bible">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="SCRIPTURA logo">
   <defs>
-    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2a54a0"/>
-      <stop offset=".55" stop-color="#12284f"/>
-      <stop offset="1" stop-color="#081530"/>
+    <radialGradient id="halo" cx="50%" cy="52%" r="50%">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f6a80"/>
+      <stop offset=".55" stop-color="#0f3345"/>
+      <stop offset="1" stop-color="#071c28"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#03101a"/>
+      <stop offset="1" stop-color="#0c3040"/>
+    </linearGradient>
+    <linearGradient id="pages" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#9fded6"/>
     </linearGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fff3b8"/>
-      <stop offset=".45" stop-color="#e3be4b"/>
-      <stop offset="1" stop-color="#8f6d14"/>
+      <stop offset="0" stop-color="#fff3c4"/>
+      <stop offset=".5" stop-color="#e9c46a"/>
+      <stop offset="1" stop-color="#b8861f"/>
     </linearGradient>
-    <linearGradient id="edgeR" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#c79a1a"/>
-      <stop offset="1" stop-color="#f4dc86"/>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8ffbee"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity=".15"/>
     </linearGradient>
-    <linearGradient id="edgeT" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#d9ae2a"/>
-      <stop offset="1" stop-color="#fff1b0"/>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity=".4"/>
-      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#4fe3d0" stop-opacity=".55"/>
-      <stop offset="1" stop-color="#4fe3d0" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="ground" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#2dd4bf" stop-opacity=".6"/>
-      <stop offset=".6" stop-color="#0f2347" stop-opacity=".35"/>
-      <stop offset="1" stop-color="#0f2347" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="grain" x="0" y="0" width="1" height="1">
-      <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7"/>
-      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .45 -.12"/>
-    </filter>
-    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation=".9" result="b"/>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.6" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <clipPath id="cover"><rect x="10" y="14" width="34" height="44" rx="2.2"/></clipPath>
   </defs>
 
-  <!-- floor glow -->
-  <ellipse cx="31" cy="61" rx="25" ry="3" fill="url(#ground)"/>
+  <g transform="translate(-10 0)">
+    <!-- halo + orbit ring -->
+    <circle cx="110" cy="100" r="92" fill="url(#halo)"/>
+    <circle cx="110" cy="100" r="84" fill="none" stroke="#2dd4bf" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 6" stroke-linecap="round"/>
 
-  <!-- ribbon bookmark -->
-  <path d="M36 56 H40.5 V63 L38.25 60.8 L36 63 Z" fill="#a3202f"/>
-  <path d="M40.5 56 V63 L38.25 60.8 V56 Z" fill="#7a1522" opacity=".55"/>
+    <!-- hexagon light platform -->
+    <polygon points="174,170 142,182 78,182 46,170 78,158 142,158" fill="#06151f" stroke="#2dd4bf" stroke-width="1.6" filter="url(#glow)"/>
+    <polygon points="156,170 136,177 84,177 64,170 84,163 136,163" fill="none" stroke="#7ff5e6" stroke-width="1">
+      <animate attributeName="stroke-opacity" values=".35;1;.35" dur="3.2s" repeatCount="indefinite"/>
+    </polygon>
 
-  <!-- gilded page block: right edge + top edge -->
-  <polygon points="44,14 53,6 53,50 44,58" fill="url(#edgeR)"/>
-  <g stroke="#9a7410" stroke-width=".35" opacity=".6">
-    <line x1="45.8" y1="12.4" x2="45.8" y2="56.4"/>
-    <line x1="47.6" y1="10.8" x2="47.6" y2="54.8"/>
-    <line x1="49.4" y1="9.2" x2="49.4" y2="53.2"/>
-    <line x1="51.2" y1="7.6" x2="51.2" y2="51.6"/>
+    <!-- light beam from platform to book -->
+    <polygon points="84,156 152,156 164,172 72,172" fill="url(#beam)"/>
+
+    <!-- BOOK: spine (left face) -->
+    <polygon points="84,46 68,34 68,142 84,154" fill="url(#spine)" stroke="#2dd4bf" stroke-opacity=".5" stroke-width=".8" stroke-linejoin="round"/>
+    <g stroke="url(#gold)" stroke-width="1.6" stroke-linecap="round">
+      <line x1="84" y1="64" x2="68" y2="52"/>
+      <line x1="84" y1="72" x2="68" y2="60"/>
+      <line x1="84" y1="128" x2="68" y2="116"/>
+      <line x1="84" y1="136" x2="68" y2="124"/>
+    </g>
+
+    <!-- BOOK: top face (pages) -->
+    <polygon points="84,46 152,46 136,34 68,34" fill="url(#pages)" stroke="#2dd4bf" stroke-opacity=".6" stroke-width=".8" stroke-linejoin="round"/>
+    <g stroke="#2a9d94" stroke-opacity=".45" stroke-width=".7">
+      <line x1="81" y1="42" x2="149" y2="42"/>
+      <line x1="78" y1="40" x2="146" y2="40"/>
+      <line x1="76" y1="38" x2="144" y2="38"/>
+      <line x1="73" y1="36" x2="141" y2="36"/>
+    </g>
+
+    <!-- BOOK: front cover -->
+    <rect x="84" y="46" width="68" height="108" rx="3" fill="url(#cover)" stroke="url(#rim)" stroke-width="1.6"/>
+    <polygon points="87,49 122,49 87,103" fill="#fff" fill-opacity=".09"/>
+
+    <!-- chamfered inner frame -->
+    <polygon points="94,52 142,52 146,56 146,144 142,148 94,148 90,144 90,56" fill="none" stroke="#2dd4bf" stroke-opacity=".55" stroke-width="1"/>
+
+    <!-- circuit lines -->
+    <g stroke="#2dd4bf" stroke-opacity=".8" stroke-width="1" fill="none" stroke-linejoin="round">
+      <path d="M94 132 H106 L110 136 H126 L130 132 H142"/>
+      <path d="M94 66 H103"/>
+      <path d="M133 66 H142"/>
+    </g>
+    <g fill="#7ff5e6">
+      <circle cx="94" cy="132" r="1.8"/><circle cx="142" cy="132" r="1.8"/>
+      <circle cx="94" cy="66" r="1.5"/><circle cx="142" cy="66" r="1.5"/>
+    </g>
+
+    <!-- glowing gold cross -->
+    <g filter="url(#glow)">
+      <rect x="114" y="62" width="8" height="64" rx="1.5" fill="url(#gold)"/>
+      <rect x="99" y="80" width="38" height="8" rx="1.5" fill="url(#gold)"/>
+    </g>
+    <g fill="#fff" fill-opacity=".55">
+      <rect x="115" y="64" width="1.6" height="60" rx=".8"/>
+      <rect x="101" y="81.2" width="34" height="1.5" rx=".7"/>
+    </g>
+
+    <!-- floating particles -->
+    <g>
+      <rect x="44" y="62" width="4" height="4" fill="#7ff5e6" transform="rotate(45 46 64)" opacity=".8"/>
+      <rect x="170" y="52" width="3.5" height="3.5" fill="#e9c46a" transform="rotate(45 172 54)" opacity=".9"/>
+      <rect x="36" y="114" width="3" height="3" fill="#e9c46a" transform="rotate(45 37.5 115.5)" opacity=".7"/>
+      <rect x="180" y="110" width="4" height="4" fill="#7ff5e6" transform="rotate(45 182 112)" opacity=".8"/>
+      <circle cx="58" cy="30" r="1.6" fill="#2dd4bf"/>
+      <circle cx="162" cy="26" r="1.4" fill="#2dd4bf"/>
+    </g>
   </g>
-  <polygon points="10,14 19,6 53,6 44,14" fill="url(#edgeT)"/>
-  <g stroke="#9a7410" stroke-width=".35" opacity=".55">
-    <line x1="12.25" y1="12" x2="46.25" y2="12"/>
-    <line x1="14.5" y1="10" x2="48.5" y2="10"/>
-    <line x1="16.75" y1="8" x2="50.75" y2="8"/>
-  </g>
-  <polygon points="44,14 53,6 53,50 44,58" fill="none" stroke="#6b4e08" stroke-width=".4" opacity=".6"/>
-
-  <!-- leather cover -->
-  <rect x="10" y="14" width="34" height="44" rx="2.2" fill="url(#leather)" stroke="#050f24" stroke-width=".5"/>
-  <rect x="10" y="14" width="4.3" height="44" fill="#000" opacity=".25" clip-path="url(#cover)"/>
-  <rect x="10" y="14" width="34" height="44" filter="url(#grain)" clip-path="url(#cover)" opacity=".55"/>
-  <line x1="14.3" y1="14.5" x2="14.3" y2="57.5" stroke="#040c1e" stroke-width=".9" opacity=".75"/>
-  <line x1="15.2" y1="14.5" x2="15.2" y2="57.5" stroke="#6d93d6" stroke-width=".4" opacity=".4"/>
-  <path d="M10 14 H44 V28 L10 44 Z" fill="url(#gloss)" clip-path="url(#cover)"/>
-
-  <!-- gold inset frame -->
-  <rect x="16.5" y="19" width="24" height="34" rx="1.2" fill="none" stroke="url(#gold)" stroke-width=".7" opacity=".9"/>
-
-  <!-- halo behind the cross -->
-  <circle cx="28.5" cy="34" r="11" fill="url(#halo)"/>
-  <circle cx="28.5" cy="34" r="8.8" fill="none" stroke="#5eead4" stroke-width=".5" stroke-dasharray="1.2 1.6" opacity=".8" filter="url(#glow)"/>
-
-  <!-- embossed cross -->
-  <g fill="#000" opacity=".45">
-    <rect x="27.7" y="24.9" width="3" height="22" rx=".6"/>
-    <rect x="22.2" y="30.4" width="14" height="3" rx=".6"/>
-  </g>
-  <g fill="url(#gold)">
-    <rect x="27" y="24" width="3" height="22" rx=".6"/>
-    <rect x="21.5" y="29.5" width="14" height="3" rx=".6"/>
-  </g>
-
-  <!-- futuristic teal rim light -->
-  <path d="M10.7 16 V56" stroke="#4fe3d0" stroke-width=".55" stroke-linecap="round" opacity=".85" filter="url(#glow)"/>
 </svg>
