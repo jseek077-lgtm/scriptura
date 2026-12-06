@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin Login — SCRIPTURA</title>
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -26,10 +27,9 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)
   box-shadow:0 24px 60px rgba(0,0,0,.45);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 
-.logo{display:grid;place-items:center;width:58px;height:58px;margin:0 auto .8rem;border-radius:50%;
-  font-size:1.6rem;background:radial-gradient(circle,rgba(233,196,106,.25),rgba(233,196,106,.04) 70%);
-  border:1px solid rgba(233,196,106,.4);animation:flicker 4s ease-in-out infinite}
-@keyframes flicker{50%{box-shadow:0 0 22px rgba(233,196,106,.35)}}
+.logo{display:block;width:76px;height:76px;margin:0 auto .6rem;
+  filter:drop-shadow(0 6px 14px rgba(45,212,191,.35));animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-3px)}}
 h1{font-family:"Cormorant Garamond",Georgia,serif;text-align:center;font-size:2.2rem;font-weight:700;
   letter-spacing:.06em;color:var(--text)}
 .sub{text-align:center;color:var(--muted);font-size:.9rem;margin:.2rem 0 1.4rem}
@@ -86,7 +86,7 @@ input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,2
 
 <div class="wrap">
 <form class="login-card" id="login-form">
-  <div class="logo" aria-hidden="true"></div>
+  <img class="logo" src="img/logo.svg" alt="" width="76" height="76">
   <h1>SCRIPTURA</h1>
   <p class="sub">Admin panel. Sign in to manage quizzes and content.</p>
 
