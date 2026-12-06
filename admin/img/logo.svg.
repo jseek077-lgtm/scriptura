@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="SCRIPTURA logo">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="52%" r="50%">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f6a80"/>
+      <stop offset=".55" stop-color="#0f3345"/>
+      <stop offset="1" stop-color="#071c28"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#03101a"/>
+      <stop offset="1" stop-color="#0c3040"/>
+    </linearGradient>
+    <linearGradient id="pages" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#9fded6"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3c4"/>
+      <stop offset=".5" stop-color="#e9c46a"/>
+      <stop offset="1" stop-color="#b8861f"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8ffbee"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity=".15"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <g transform="translate(-10 0)">
+    <!-- halo + orbit ring -->
+    <circle cx="110" cy="100" r="92" fill="url(#halo)"/>
+    <circle cx="110" cy="100" r="84" fill="none" stroke="#2dd4bf" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 6" stroke-linecap="round"/>
+
+    <!-- hexagon light platform -->
+    <polygon points="174,170 142,182 78,182 46,170 78,158 142,158" fill="#06151f" stroke="#2dd4bf" stroke-width="1.6" filter="url(#glow)"/>
+    <polygon points="156,170 136,177 84,177 64,170 84,163 136,163" fill="none" stroke="#7ff5e6" stroke-width="1">
+      <animate attributeName="stroke-opacity" values=".35;1;.35" dur="3.2s" repeatCount="indefinite"/>
+    </polygon>
+
+    <!-- light beam from platform to book -->
+    <polygon points="84,156 152,156 164,172 72,172" fill="url(#beam)"/>
+
+    <!-- BOOK: spine (left face) -->
+    <polygon points="84,46 68,34 68,142 84,154" fill="url(#spine)" stroke="#2dd4bf" stroke-opacity=".5" stroke-width=".8" stroke-linejoin="round"/>
+    <g stroke="url(#gold)" stroke-width="1.6" stroke-linecap="round">
+      <line x1="84" y1="64" x2="68" y2="52"/>
+      <line x1="84" y1="72" x2="68" y2="60"/>
+      <line x1="84" y1="128" x2="68" y2="116"/>
+      <line x1="84" y1="136" x2="68" y2="124"/>
+    </g>
+
+    <!-- BOOK: top face (pages) -->
+    <polygon points="84,46 152,46 136,34 68,34" fill="url(#pages)" stroke="#2dd4bf" stroke-opacity=".6" stroke-width=".8" stroke-linejoin="round"/>
+    <g stroke="#2a9d94" stroke-opacity=".45" stroke-width=".7">
+      <line x1="81" y1="42" x2="149" y2="42"/>
+      <line x1="78" y1="40" x2="146" y2="40"/>
+      <line x1="76" y1="38" x2="144" y2="38"/>
+      <line x1="73" y1="36" x2="141" y2="36"/>
+    </g>
+
+    <!-- BOOK: front cover -->
+    <rect x="84" y="46" width="68" height="108" rx="3" fill="url(#cover)" stroke="url(#rim)" stroke-width="1.6"/>
+    <polygon points="87,49 122,49 87,103" fill="#fff" fill-opacity=".09"/>
+
+    <!-- chamfered inner frame -->
+    <polygon points="94,52 142,52 146,56 146,144 142,148 94,148 90,144 90,56" fill="none" stroke="#2dd4bf" stroke-opacity=".55" stroke-width="1"/>
+
+    <!-- circuit lines -->
+    <g stroke="#2dd4bf" stroke-opacity=".8" stroke-width="1" fill="none" stroke-linejoin="round">
+      <path d="M94 132 H106 L110 136 H126 L130 132 H142"/>
+      <path d="M94 66 H103"/>
+      <path d="M133 66 H142"/>
+    </g>
+    <g fill="#7ff5e6">
+      <circle cx="94" cy="132" r="1.8"/><circle cx="142" cy="132" r="1.8"/>
+      <circle cx="94" cy="66" r="1.5"/><circle cx="142" cy="66" r="1.5"/>
+    </g>
+
+    <!-- glowing gold cross -->
+    <g filter="url(#glow)">
+      <rect x="114" y="62" width="8" height="64" rx="1.5" fill="url(#gold)"/>
+      <rect x="99" y="80" width="38" height="8" rx="1.5" fill="url(#gold)"/>
+    </g>
+    <g fill="#fff" fill-opacity=".55">
+      <rect x="115" y="64" width="1.6" height="60" rx=".8"/>
+      <rect x="101" y="81.2" width="34" height="1.5" rx=".7"/>
+    </g>
+
+    <!-- floating particles -->
+    <g>
+      <rect x="44" y="62" width="4" height="4" fill="#7ff5e6" transform="rotate(45 46 64)" opacity=".8"/>
+      <rect x="170" y="52" width="3.5" height="3.5" fill="#e9c46a" transform="rotate(45 172 54)" opacity=".9"/>
+      <rect x="36" y="114" width="3" height="3" fill="#e9c46a" transform="rotate(45 37.5 115.5)" opacity=".7"/>
+      <rect x="180" y="110" width="4" height="4" fill="#7ff5e6" transform="rotate(45 182 112)" opacity=".8"/>
+      <circle cx="58" cy="30" r="1.6" fill="#2dd4bf"/>
+      <circle cx="162" cy="26" r="1.4" fill="#2dd4bf"/>
+    </g>
+  </g>
+</svg>
