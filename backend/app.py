@@ -15,8 +15,8 @@ DATABASE_URL = os.environ.get("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL is not set. Add your Neon connection string as an environment variable.")
 
-ADMIN_USER = os.environ.get("ADMIN_USER", "NJOKI")
-ADMIN_PASS = os.environ.get("ADMIN_PASS", "scripture")   # set ADMIN_PASS in Render
+ADMIN_USER = os.environ.get("ADMIN_USER", "")
+ADMIN_PASS = os.environ.get("ADMIN_PASS", "")   # set ADMIN_PASS in Render
 BIBLE_VERSION = "New International Version (NIV)"
 
 app = Flask(__name__)
@@ -27,8 +27,8 @@ CORS(app)
 def connect():
     return psycopg2.connect(
         DATABASE_URL,
-        cursor_factory=psycopg2.extras.RealDictCursor,")
-        connect_timeout=15,
+        cursor_factory=psycopg2.extras.RealDictCursor,
+        connect_timeout=15
     )
 
 
